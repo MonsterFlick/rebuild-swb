@@ -1,0 +1,35 @@
+---
+title: "Velox Edge Telemetry SaaS"
+slug: "velox-edge-telemetry"
+summary: "Real-time API observability workspace running at sub-50ms latency globally."
+client: "Velox Cloud Systems"
+category: "SaaS"
+year: "2026"
+stack: ["Next.js", "Cloudflare Workers", "PostgreSQL", "Drizzle ORM", "Tailwind v4"]
+metrics:
+  - label: "Query Speedup"
+    value: "3.4X"
+  - label: "Edge P95"
+    value: "42ms"
+  - label: "Infra Savings"
+    value: "62%"
+featured: true
+coverImage: "velox-saas"
+---
+
+## Rebuilding Observability for Global Edge Teams
+
+Velox needed a calm, high-density dashboard capable of streaming live API health metrics without bogging down browser frames on mid-range laptops.
+
+> Speed is not a polish layer added after launch. It is the core product experience.
+
+## System Highlights
+
+<Steps>
+  <Step number="1" title="Cloudflare Edge Ingestion">
+    Moved authentication, query validation, and cached dashboard reads onto Cloudflare Workers with Supabase Transaction Pooler.
+  </Step>
+  <Step number="2" title="Locked 60fps Interaction Budget">
+    Eliminated layout-thrashing animations and scoped real-time charts to pause automatically off-screen via IntersectionObserver.
+  </Step>
+</Steps>

@@ -1,0 +1,31 @@
+---
+title: "Why We Built Our QR Code Maker 100% Client-Side"
+slug: "why-we-built-qr-maker-locally"
+description: "How running browser tools locally eliminates server costs, preserves user privacy for Wi-Fi credentials, and delivers instant PNG and SVG exports."
+type: "blog"
+publishedAt: "2026-11-27"
+tags: ["Tools", "Privacy", "Canvas", "Performance"]
+draft: false
+featured: false
+relatedToolSlug: "qr-maker"
+---
+
+## Most Online QR Tools Overcomplicate a Solved Problem
+
+When you search for a simple QR code generator, most sites ask you to create an account, route your Wi-Fi credentials through their backend, or inject tracking redirectors that expire after two weeks.
+
+We designed `/tools` at SoWeBuild around one strict principle: **unrelated daily utilities belong 100% inside the browser with zero sign-up friction**.
+
+> A utility that needs no server has zero latency, zero privacy exposure, and infinite horizontal scale.
+
+## Design Details Inside QR Code Maker
+
+- **Automatic WCAG Contrast Checks:** Custom brand colors look great until a pale pastel foreground fails to scan under restaurant lighting. Our generator computes live WCAG 2.1 luminance ratios and flags contrast below `3.5:1`.
+- **Smart Error Correction for Logos:** Dropping a center mark onto a QR code automatically elevates Error Correction to Level `H` (`30%` redundancy) and paints a crisp quiet frame behind the cropped artwork.
+- **Crisp Vector SVG & High-DPI PNG:** Download `1024px` PNGs for WhatsApp or true vector SVGs for print menus and packaging.
+
+<ToolEmbed slug="qr-maker" />
+
+## Keeping Tools Separate from the Software Store
+
+Browser tools exist for instant, zero-login utility and organic search discovery. Full studio releases such as our offline Windows Hotel Management System and Android FieldOps APK live cleanly under `/store`, with authenticated libraries and SHA-256 verification.

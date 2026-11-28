@@ -1,0 +1,26 @@
+---
+title: "Nova AI Operations Engine"
+slug: "nova-ai-ops-engine"
+summary: "Automated invoice triage and WhatsApp order routing powered by LLM workflows."
+client: "Nova Distribution"
+category: "AI"
+year: "2025"
+stack: ["TypeScript", "Cloudflare Workers", "Structured LLM", "Supabase", "WhatsApp API"]
+metrics:
+  - label: "Manual Ops Cut"
+    value: "68%"
+  - label: "Accuracy Rate"
+    value: "99.2%"
+  - label: "Avg Dispatch"
+    value: "4.1s"
+featured: true
+coverImage: "nova-ai"
+---
+
+## Turning Messy WhatsApp Orders into Structured ERP Entries
+
+Distributors receive hundreds of unstructured text and photo orders every morning. We designed a deterministic extraction pipeline with strict `zod` schema validation and human-in-the-loop review flags for low-confidence SKUs.
+
+<Callout type="info" title="Deterministic Validation First">
+  Every AI extraction passes through strict typed schema verification and SKU catalog matching before touching production inventory tables.
+</Callout>

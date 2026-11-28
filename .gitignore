@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js & Cloudflare
+.next/
+.open-next/
+.wrangler/
+out/
+
+# Generated content index
+src/content/_generated/
+
+# Env files
+.env
+.env.local
+.env.*.local
+.dev.vars
+
+# OS & logs
+.DS_Store
+*.log
+npm-debug.log*
+pnpm-debug.log*
+tsconfig.tsbuildinfo

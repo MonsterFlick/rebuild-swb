@@ -1,0 +1,117 @@
+/**
+ * SoWeBuild Brand System v2.0 — Single Source-of-Truth Design Tokens
+ * Theme: Electric Royal Violet on Warm Alabaster
+ * Consumed by: Websites (Next.js / Tailwind v4), Books/eBooks, Agency PDFs, Social Media Kits
+ */
+
+
+:root {
+  /* ========================================================================
+     1. OFF-WHITE & ELEVATED SURFACES
+     ======================================================================== */
+  --swb-alabaster: #FAF8F5;
+  --swb-paper: #F4F1EA;
+  --swb-white: #FFFFFF;
+  --swb-lilac: #F3EEFF;
+  --swb-lilac-hover: #E9DFFF;
+
+  /* Backward-compatible semantic aliases */
+  --swb-ivory: var(--swb-alabaster);
+  --swb-lavender-mist: var(--swb-lilac);
+
+  /* ========================================================================
+     2. DEEP AUBERGINE INK & NEUTRALS (ZERO PURE BLACK)
+     ======================================================================== */
+  --swb-ink: #140E24;
+  --swb-ink-elevated: #1F1736;
+  --swb-charcoal: #554B66;
+  --swb-muted: #8A7FA0;
+
+  /* Borders & Hairlines */
+  --swb-hairline: #E6DDF5;
+  --swb-hairline-light: #F0EAF9;
+  --swb-hairline-dark: #2F244D;
+
+  /* ========================================================================
+     3. ELECTRIC ROYAL VIOLET RAMP (50 -> 950)
+     ======================================================================== */
+  --swb-purple-50: #F8F5FF;
+  --swb-purple-100: #F3EEFF;
+  --swb-purple-200: #E4D7FE;
+  --swb-purple-300: #CEB5FD;
+  --swb-purple-400: #A78BFA;
+  --swb-purple-500: #8B5CF6;
+  --swb-purple-600: #7C3AED;
+  --swb-purple-700: #6D28D9;
+  --swb-purple-800: #5B21B6;
+  --swb-purple-900: #4C1D95;
+  --swb-purple-950: #2E1065;
+
+  /* Core Brand Accent Aliases */
+  --swb-royal-violet: var(--swb-purple-600);
+  --swb-deep-violet: var(--swb-purple-700);
+  --swb-deep-plum: var(--swb-purple-950);
+  --swb-electric-flare: #9333EA;
+
+  /* Signature Brand Gradients */
+  --swb-grad-emblem: linear-gradient(145deg, #9333EA 0%, #7C3AED 52%, #5B21B6 100%);
+  --swb-grad-emblem-dark: linear-gradient(145deg, #D8B4FE 0%, #A78BFA 45%, #7C3AED 100%);
+  --swb-grad-rule: linear-gradient(90deg, transparent 0%, #7C3AED 35%, #9333EA 65%, transparent 100%);
+
+  /* ========================================================================
+     4. CHANNEL & SEMANTIC UTILITY TOKENS
+     ======================================================================== */
+  --swb-mint: #059669;
+  --swb-mint-bg: #ECFDF5;
+  --swb-mint-border: #A7F3D0;
+  --swb-live: #10B981;
+  --swb-live-bg: #DCFCE7;
+  --swb-warning: #D97706;
+  --swb-warning-bg: #FFFBEB;
+  --swb-danger: #DC2626;
+  --swb-danger-bg: #FEF2F2;
+
+  /* ========================================================================
+     5. TYPOGRAPHY STACK
+     ======================================================================== */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ========================================================================
+     6. RADII, ELEVATION & MOTION
+     ======================================================================== */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-subtle: 0 1px 3px rgba(20, 14, 36, 0.04), 0 8px 24px -4px rgba(109, 40, 217, 0.07);
+  --shadow-card: 0 2px 6px rgba(20, 14, 36, 0.04), 0 14px 36px -6px rgba(109, 40, 217, 0.10);
+  --shadow-elevated: 0 4px 12px rgba(20, 14, 36, 0.06), 0 24px 56px -12px rgba(109, 40, 217, 0.16);
+  --shadow-violet-glow: 0 10px 32px -4px rgba(124, 58, 237, 0.32);
+
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 240ms;
+  --duration-base: 450ms;
+  --duration-slow: 800ms;
+}
+
+/* ==========================================================================
+   DARK SURFACE OVERRIDES (Optional dark sections, code blocks, or dark mode)
+   ========================================================================== */
+[data-theme="dark"] {
+  --swb-alabaster: #140E24;
+  --swb-paper: #19122C;
+  --swb-white: #1F1736;
+  --swb-lilac: rgba(139, 92, 246, 0.16);
+  --swb-lilac-hover: rgba(139, 92, 246, 0.24);
+  --swb-ink: #FAF8F5;
+  --swb-charcoal: #C4BAD6;
+  --swb-muted: #8A7FA0;
+  --swb-hairline: #2F244D;
+  --swb-hairline-light: #251C3E;
+  --swb-royal-violet: #A78BFA;
+}

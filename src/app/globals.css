@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "../brand/brand.tokens.css";
+@plugin "@tailwindcss/typography";
+
+@theme inline {
+  --color-alabaster: var(--swb-alabaster);
+  --color-paper: var(--swb-paper);
+  --color-pure: var(--swb-white);
+  --color-lilac: var(--swb-lilac);
+  --color-lilac-hover: var(--swb-lilac-hover);
+  --color-ink: var(--swb-ink);
+  --color-ink-elevated: var(--swb-ink-elevated);
+  --color-charcoal: var(--swb-charcoal);
+  --color-muted: var(--swb-muted);
+  --color-hairline: var(--swb-hairline);
+  --color-hairline-light: var(--swb-hairline-light);
+  --color-hairline-dark: var(--swb-hairline-dark);
+  --color-brand: var(--swb-royal-violet);
+  --color-brand-deep: var(--swb-deep-violet);
+  --color-brand-soft: var(--swb-purple-400);
+  --color-brand-flare: var(--swb-electric-flare);
+
+  --font-sans: var(--font-swb-sans), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-swb-serif), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-swb-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--swb-alabaster);
+    color: var(--swb-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--swb-alabaster);
+    color: var(--swb-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--swb-lilac-hover);
+    color: var(--swb-ink);
+  }
+}
+
+/* Shiki / rehype-pretty-code styling inside Deep Aubergine containers */
+[data-rehype-pretty-code-figure] pre {
+  margin: 0;
+  overflow-x: auto;
+  background-color: transparent !important;
+  padding: 1rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+[data-rehype-pretty-code-figure] code {
+  display: grid;
+  font-family: var(--font-mono);
+}
+
+[data-rehype-pretty-code-figure] [data-line] {
+  padding-inline: 0.25rem;
+}
+
+[data-rehype-pretty-code-figure] [data-highlighted-line] {
+  background-color: rgba(124, 58, 237, 0.18);
+  border-left: 2px solid #a78bfa;
+}

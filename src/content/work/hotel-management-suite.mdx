@@ -1,0 +1,42 @@
+---
+title: "Hotel Management Suite"
+slug: "hotel-management-suite"
+summary: "Offline-first desktop front desk and GST billing engine for boutique hotels."
+client: "SoWeBuild Studio Release"
+category: "Desktop"
+year: "2026"
+stack: ["TypeScript", "Electron", "SQLite", "React", "Thermal ESC/POS"]
+metrics:
+  - label: "Check-in Speed"
+    value: "12s"
+  - label: "Offline Uptime"
+    value: "99.9%"
+  - label: "Daily Invoices"
+    value: "1,400+"
+featured: true
+coverImage: "hotel-ms"
+---
+
+## Architecture Built for Zero-Downtime Front Desks
+
+Hospitality desks cannot freeze when broadband drops. We engineered a local-first SQLite core paired with deterministic invoice numbering so front-desk teams check guests in and print GST receipts instantly.
+
+<Callout type="tip" title="Available in SoWeBuild Store">
+  This production Windows installer is available directly inside the SoWeBuild Store with verified SHA-256 releases.
+</Callout>
+
+<ProductCard slug="hotel-management-system" />
+
+## Key Engineering Outcomes
+
+<Steps>
+  <Step number="1" title="Instant Room Occupancy Matrix">
+    Replaced multi-screen tables with a single keyboard-navigable floor grid supporting one-click check-in, room transfers, and housekeeping status updates.
+  </Step>
+  <Step number="2" title="Zero-Drift GST Invoice Ledger">
+    Built atomic SQLite transactions for folio splits, corporate GSTIN printing, and automated encrypted daily backups.
+  </Step>
+  <Step number="3" title="Thermal & A4 Dual Print Pipeline">
+    Unified receipt formatting so front-desk teams switch cleanly between 80mm thermal printers and A4 PDF invoices.
+  </Step>
+</Steps>

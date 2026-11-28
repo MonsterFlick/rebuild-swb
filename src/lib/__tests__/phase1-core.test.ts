@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest';
+import { resolveAuthoritativeCheckout } from '@/content/store/products';
+import { constantTimeEqual, hmacSha256Hex } from '@/lib/payments/crypto';
+import { inquirySchema } from '@/lib/validation/inquiry';
+import {
+  formatEmailSmsPayload,
+  formatVCardPayload,
+  formatWifiPayload,
+  getContrastRatio,
+} from '@/tools/qr-utils';
+import { filterPublishedBlogs, type BlogPostMeta } from '@/lib/content';
+
+describe('Storefront Authoritative Pricing', () => {
+  it('computes server-side paise totals and strips free, duplicate, unknown, and owned items', () => {
+    const owned = new Set(['fieldops-android-companion']);
+    const result = resolveAuthoritativeCheckout(
+      [
+        'hotel-management-system',
+        'hotel-management-system',
+        'swb-engineering-playbook', // free -> stripped
+        'fieldops-android-companion', // already owned -> stripped
+        'non-existent-slug',
+      ],
+      owned
+    );
+
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]?.product.slug).toBe('hotel-management-system');
+    expect(result.items[0]?.unitPricePaise).toBe(249900);
+    expect(result.totalPaise).toBe(249900);
+  });
+});
+
+describe('Workers Web Crypto HMAC Verification', () => {
+  it('computes deterministic HMAC-SHA256 hex signatures and checks constant-time equality', async () => {
+    const sig = await hmacSha256Hex('order_123|pay_456', 'test_secret');
+    expect(sig).toHaveLength(64);
+    expect(constantTimeEqual(sig, sig)).toBe(true);
+    expect(constantTimeEqual(sig, `${sig.slice(0, 63)}0` === sig ? `${sig.slice(0, 63)}1` : `${sig.slice(0, 63)}0`)).toBe(false);
+  });
+});
+
+describe('Inquiry Validation Schema', () => {
+  it('accepts valid structured project inquiry payloads', () => {
+    const res = inquirySchema.safeParse({
+      name: 'Om Thakur',
+      email: 'om@sowebuild.in',
+      phone: '+91 75886 66776',
+      projectType: 'Web App / SaaS',
+      budgetRange: '₹1L-₹3L / $1.2k-$3.5k',
+      timeline: '1-3 months',
+      brief: 'We need a production Next.js SaaS platform running on Cloudflare Workers.',
+      turnstileToken: 'test-token',
+    });
+    expect(res.success).toBe(true);
+  });
+
+  it('rejects short briefs and invalid emails', () => {
+    const res = inquirySchema.safeParse({
+      name: 'A',
+      email: 'not-an-email',
+      projectType: 'Web App / SaaS',
+      budgetRange: 'Not sure yet',
+      timeline: 'Flexible',
+      brief: 'too short',
+    });
+    expect(res.success).toBe(false);
+  });
+});
+
+describe('QR Code Maker Utilities', () => {
+  it('escapes Wi-Fi SSID and password characters cleanly', () => {
+    expect(
+      formatWifiPayload({
+        ssid: 'Studio;WiFi',
+        password: 'pass:word,1',
+        encryption: 'WPA',
+      })
+    ).toBe('WIFI:T:WPA;S:Studio\\;WiFi;P:pass\\:word\\,1;;');
+  });
+
+  it('formats vCard and Email/SMS payloads properly', () => {
+    const vcard = formatVCardPayload({
+      fullName: 'Om Thakur',
+      organization: 'SoWeBuild',
+      phone: '+917588666776',
+      email: 'sowebuild.in@gmail.com',
+      website: 'https://sowebuild.in',
+    });
+    expect(vcard).toContain('BEGIN:VCARD');
+    expect(vcard).toContain('FN:Om Thakur');
+    expect(vcard).toContain('END:VCARD');
+
+    expect(
+      formatEmailSmsPayload({
+        kind: 'sms',
+        recipient: '+917588666776',
+        body: 'Hello SoWeBuild',
+      })
+    ).toBe('SMSTO:+917588666776:Hello SoWeBuild');
+  });
+
+  it('calculates WCAG 2.1 contrast ratios accurately', () => {
+    expect(getContrastRatio('#140E24', '#FFFFFF')).toBeGreaterThan(15);
+    expect(getContrastRatio('#6D28D9', '#FAF8F5')).toBeGreaterThan(6);
+    expect(getContrastRatio('#E6DDF5', '#FAF8F5')).toBeLessThan(2);
+  });
+});
+
+describe('MDX Blog Draft Filtering', () => {
+  it('excludes draft posts when includeDrafts is false', () => {
+    const sample: BlogPostMeta[] = [
+      {
+        title: 'Published Guide',
+        slug: 'published-guide',
+        description: 'Published engineering guide description.',
+        type: 'guide',
+        publishedAt: '2026-11-24',
+        tags: ['Next.js'],
+        draft: false,
+        featured: true,
+        readingTime: '4 min read',
+        wordCount: 700,
+        headings: [],
+      },
+      {
+        title: 'Internal Draft',
+        slug: 'internal-draft',
+        description: 'Hidden draft article description.',
+        type: 'blog',
+        publishedAt: '2026-12-01',
+        tags: ['Internal'],
+        draft: true,
+        featured: false,
+        readingTime: '1 min read',
+        wordCount: 100,
+        headings: [],
+      },
+    ];
+
+    const pub = filterPublishedBlogs(sample, false);
+    expect(pub).toHaveLength(1);
+    expect(pub[0]?.slug).toBe('published-guide');
+  });
+});
