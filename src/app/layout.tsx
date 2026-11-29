@@ -90,7 +90,7 @@ export default async function RootLayout({
       className={`${plusJakartaSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-alabaster font-sans text-ink antialiased">
-        <LazyMotion features={domAnimation} strict>
+        <LazyMotion features={domAnimation}>
           <SmoothScrollProvider>
             <PrecisionCursor />
             <CartProvider>

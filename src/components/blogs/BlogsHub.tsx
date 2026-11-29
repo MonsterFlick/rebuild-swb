@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { SegmentedTabs } from '@/components/studio/SegmentedTabs';
 import { BentoCard } from '@/components/studio/Surfaces';
 import { StudioInput } from '@/components/studio/StudioControls';
@@ -10,9 +11,24 @@ import type { BlogPostMeta } from '@/lib/content';
 import { cn, formatDate } from '@/lib/utils';
 
 export function BlogsHub({ posts }: { posts: BlogPostMeta[] }) {
-  const [typeFilter, setTypeFilter] = React.useState<'all' | 'blog' | 'guide'>('all');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawType = searchParams.get('type');
+  const typeFilter: 'all' | 'blog' | 'guide' =
+    rawType === 'blog' || rawType === 'guide' ? rawType : 'all';
   const [selectedTag, setSelectedTag] = React.useState<string>('All');
   const [query, setQuery] = React.useState('');
+
+  const handleTypeChange = (next: 'all' | 'blog' | 'guide') => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === 'all') {
+      params.delete('type');
+    } else {
+      params.set('type', next);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/blogs?${qs}` : '/blogs', { scroll: false });
+  };
 
   const allTags = React.useMemo(() => {
     const tagSet = new Set<string>();
@@ -42,7 +58,7 @@ export function BlogsHub({ posts }: { posts: BlogPostMeta[] }) {
         <SegmentedTabs
           layoutId="blogs-type-filter"
           value={typeFilter}
-          onValueChange={(v) => setTypeFilter(v as 'all' | 'blog' | 'guide')}
+          onValueChange={(v) => handleTypeChange(v as 'all' | 'blog' | 'guide')}
           options={[
             { value: 'all', label: 'All', count: posts.length },
             {

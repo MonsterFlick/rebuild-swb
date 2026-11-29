@@ -13,10 +13,8 @@ const CAPABILITIES = [
 ] as const;
 
 export function SelectedWorkBand({ cases }: { cases: WorkCaseMeta[] }) {
-  const [first, second, third] = cases;
-
   return (
-    <section className="border-y border-hairline bg-paper py-24 lg:py-36">
+    <section className="relative z-30 border-y border-hairline bg-paper py-20 lg:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>
@@ -38,104 +36,38 @@ export function SelectedWorkBand({ cases }: { cases: WorkCaseMeta[] }) {
           </Link>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-12 lg:gap-8">
-          {first && (
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:gap-8">
+          {cases.slice(0, 2).map((item) => (
             <Link
-              href={`/work/${first.slug}`}
+              key={item.slug}
+              href={`/work/${item.slug}`}
               data-cursor-label="View Case"
-              className="group block lg:col-span-7"
+              className="group block"
             >
-              <ShowcaseFrame className="h-full">
+              <ShowcaseFrame className="flex h-full flex-col">
                 <div className="aspect-[16/10] w-full overflow-hidden border-b border-hairline">
-                  <div className="h-full w-full transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]">
-                    <WorkArtwork variant={first.coverImage} />
+                  <div className="h-full w-full transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]">
+                    <WorkArtwork variant={item.coverImage} />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-4 p-5 sm:p-6">
                   <div>
                     <span className="font-mono text-[10px] font-bold tracking-[0.1em] text-brand-deep uppercase">
-                      {first.category}
+                      {item.category}
                     </span>
                     <h3 className="mt-1 font-sans text-xl font-bold tracking-[-0.02em] text-ink">
-                      {first.title}
+                      {item.title}
                     </h3>
                   </div>
-                  {first.metrics[0] && (
+                  {item.metrics[0] && (
                     <span className="rounded-full border border-hairline bg-lilac px-3 py-1 font-mono text-xs font-bold text-ink">
-                      {first.metrics[0].value} {first.metrics[0].label}
+                      {item.metrics[0].value} {item.metrics[0].label}
                     </span>
                   )}
                 </div>
               </ShowcaseFrame>
             </Link>
-          )}
-
-          {second && (
-            <Link
-              href={`/work/${second.slug}`}
-              data-cursor-label="View Case"
-              className="group block lg:col-span-5"
-            >
-              <ShowcaseFrame className="flex h-full flex-col">
-                <div className="aspect-[16/10] w-full flex-1 overflow-hidden border-b border-hairline">
-                  <div className="h-full w-full transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]">
-                    <WorkArtwork variant={second.coverImage} />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-3 p-5 sm:p-6">
-                  <div>
-                    <span className="font-mono text-[10px] font-bold tracking-[0.1em] text-brand-deep uppercase">
-                      {second.category}
-                    </span>
-                    <h3 className="mt-1 font-sans text-lg font-bold tracking-[-0.02em] text-ink">
-                      {second.title}
-                    </h3>
-                  </div>
-                  {second.metrics[0] && (
-                    <span className="rounded-full border border-hairline bg-lilac px-3 py-1 font-mono text-xs font-bold text-ink">
-                      {second.metrics[0].value}
-                    </span>
-                  )}
-                </div>
-              </ShowcaseFrame>
-            </Link>
-          )}
-
-          {third && (
-            <Link
-              href={`/work/${third.slug}`}
-              data-cursor-label="View Case"
-              className="group block lg:col-span-12"
-            >
-              <ShowcaseFrame className="grid overflow-hidden md:grid-cols-12">
-                <div className="aspect-[16/10] overflow-hidden border-b border-hairline md:col-span-7 md:aspect-auto md:border-r md:border-b-0">
-                  <div className="h-full w-full transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]">
-                    <WorkArtwork variant={third.coverImage} />
-                  </div>
-                </div>
-                <div className="flex flex-col justify-between p-6 md:col-span-5 lg:p-8">
-                  <div>
-                    <span className="rounded-full border border-hairline bg-lilac px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.1em] text-brand-deep uppercase">
-                      {third.category}
-                    </span>
-                    <h3 className="mt-4 font-sans text-2xl font-extrabold tracking-[-0.03em] text-ink">
-                      {third.title}
-                    </h3>
-                  </div>
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {third.metrics.slice(0, 2).map((m) => (
-                      <span
-                        key={m.label}
-                        className="rounded-full border border-hairline bg-alabaster px-3 py-1 font-mono text-xs font-bold text-ink"
-                      >
-                        {m.value} · {m.label}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </ShowcaseFrame>
-            </Link>
-          )}
+          ))}
         </div>
 
         {/* Minimal Capabilities 4-Chip Strip */}

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { desc, eq } from 'drizzle-orm';
-import { EyebrowPill, BentoCard } from '@/components/studio/Surfaces';
-import { SplitHeadline } from '@/components/studio/SplitHeadline';
+import { BentoCard } from '@/components/studio/Surfaces';
+import { SectionPageShell } from '@/components/studio/SectionPageShell';
 import { StudioButton } from '@/components/studio/StudioButton';
 import { CopyChecksumChip, SignOutButton } from '@/components/account/AccountControls';
 import { ArrowRightIcon, DownloadIcon } from '@/components/icons';
@@ -79,19 +79,14 @@ export default async function AccountPage() {
   }
 
   return (
-    <section className="py-16 lg:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-4 border-b border-hairline pb-8 sm:flex-row sm:items-end">
-          <div>
-            <EyebrowPill>ACCOUNT · {user.email}</EyebrowPill>
-            <SplitHeadline
-              as="h1"
-              size="compact"
-              line1="Your Studio"
-              line2="Library &amp; Orders."
-              className="mt-4"
-            />
-          </div>
+    <SectionPageShell
+      eyebrow={`ACCOUNT · ${user.email}`}
+      brandWords={['Your', 'studio']}
+      highlightWords={['library', '&', 'orders']}
+      description="Download your claimed free releases and purchased SoWeBuild software."
+    >
+      <div>
+        <div className="flex justify-end border-b border-hairline pb-6">
           <SignOutButton />
         </div>
 
@@ -202,6 +197,6 @@ export default async function AccountPage() {
           )}
         </div>
       </div>
-    </section>
+    </SectionPageShell>
   );
 }

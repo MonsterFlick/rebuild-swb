@@ -19,6 +19,11 @@
   --color-brand-deep: var(--swb-deep-violet);
   --color-brand-soft: var(--swb-purple-400);
   --color-brand-flare: var(--swb-electric-flare);
+  --color-background: var(--swb-alabaster);
+  --color-foreground: var(--swb-ink);
+  --color-primary: var(--swb-royal-violet);
+  --color-muted-foreground: var(--swb-muted);
+  --color-ring: var(--swb-royal-violet);
 
   --font-sans: var(--font-swb-sans), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: var(--font-swb-serif), "Instrument Serif", Georgia, serif;

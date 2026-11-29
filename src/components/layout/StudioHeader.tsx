@@ -2,181 +2,586 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { StudioDrawer } from '@/components/studio/StudioDrawer';
-import { MagneticButton, StudioButton } from '@/components/studio/StudioButton';
+import { usePathname, useRouter } from 'next/navigation';
+import ExpandableDock, {
+  useExpandableDock,
+} from '@/components/podie/scrollxui--expandable-dock/components/ui/expandable-dock';
+import {
+  ReactionDock,
+  type ReactionDockItem,
+} from '@/components/podie/animbits--specials-reaction-dock/registry/new-york/animations/specials/reaction-dock';
 import { useCart } from '@/components/store/CartProvider';
+import { EcosystemArcPicker } from '@/components/studio/EcosystemArcPicker';
 import {
   ArrowRightIcon,
-  MenuIcon,
+  BookOpenIcon,
+  CheckIcon,
+  LayersIcon,
   MessageCircleIcon,
+  SearchIcon,
   ShoppingBagIcon,
+  SlidersIcon,
   UserIcon,
 } from '@/components/icons';
+import { STORE_PRODUCTS } from '@/content/store/products';
+import { TOOLS_REGISTRY } from '@/tools/registry';
+import { PROJECT_TYPES } from '@/lib/validation/inquiry';
 import { BRAND } from '@/lib/brand';
-import { cn } from '@/lib/utils';
+import { cn, formatInr } from '@/lib/utils';
 
-const NAV_LINKS = [
-  { href: '/work', label: 'Work' },
-  { href: '/store', label: 'Store' },
-  { href: '/tools', label: 'Tools' },
-  { href: '/blogs', label: 'Blogs' },
-] as const;
+type DockPanelMode = 'search' | 'inquiry';
+
+interface SearchEntry {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  href: string;
+  keywords: string;
+}
+
+const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
+  {
+    id: 'page-work',
+    title: 'Our Work',
+    subtitle: 'Web apps, desktop software, mobile builds & AI systems',
+    badge: 'SECTION',
+    href: '/work',
+    keywords: 'work portfolio agency websites saas projects case studies',
+  },
+  {
+    id: 'page-store',
+    title: 'SoWeBuild Store',
+    subtitle: 'Downloadable .exe installers, .apk apps & playbooks',
+    badge: 'SECTION',
+    href: '/store',
+    keywords: 'store software download exe apk books ebook pdf',
+  },
+  {
+    id: 'page-tools',
+    title: 'Browser Tools',
+    subtitle: 'Free, instant, 100% local utilities',
+    badge: 'SECTION',
+    href: '/tools',
+    keywords: 'tools utilities free browser local qr json',
+  },
+  {
+    id: 'page-guides',
+    title: 'Blogs & Guides',
+    subtitle: 'Engineering deep dives & architecture blueprints',
+    badge: 'SECTION',
+    href: '/blogs',
+    keywords: 'blogs guides articles nextjs cloudflare workers supabase',
+  },
+  {
+    id: 'page-inquiry',
+    title: 'Start a Project',
+    subtitle: 'Send your brief directly to Om Thakur',
+    badge: 'SECTION',
+    href: '/inquiry',
+    keywords: 'inquiry contact hire quote project custom build',
+  },
+];
+
+const ALL_SEARCH_ENTRIES: SearchEntry[] = [
+  ...STORE_PRODUCTS.map((p) => ({
+    id: `store-${p.slug}`,
+    title: p.title,
+    subtitle: `${p.tagline} · ${formatInr(p.priceInr)}`,
+    badge: p.category === 'Ebook / PDF' ? 'BOOK' : 'STORE',
+    href: `/store/${p.slug}`,
+    keywords: `${p.title} ${p.tagline} ${p.category} ${p.platforms.join(' ')} ${p.accentLabel}`.toLowerCase(),
+  })),
+  ...TOOLS_REGISTRY.map((t) => ({
+    id: `tool-${t.slug}`,
+    title: t.name,
+    subtitle: t.shortDescription,
+    badge: 'TOOL',
+    href: `/tools/${t.slug}`,
+    keywords: `${t.name} ${t.shortDescription} ${t.category} ${t.keywords.join(' ')}`.toLowerCase(),
+  })),
+  ...STATIC_SEARCH_ENTRIES,
+];
+
+const QUICK_PROJECT_TYPES = PROJECT_TYPES.slice(0, 5);
+
+function DockBarContent({
+  count,
+  panelMode,
+  onOpenPanel,
+}: {
+  count: number;
+  panelMode: DockPanelMode;
+  onOpenPanel: (mode: DockPanelMode) => void;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isExpanded, expand, collapse } = useExpandableDock();
+
+  const isRouteActive = React.useCallback(
+    (href: string) => {
+      if (href === '/') return pathname === '/';
+      return pathname === href || pathname.startsWith(`${href}/`);
+    },
+    [pathname]
+  );
+
+  const handlePanelClick = (mode: DockPanelMode) => {
+    if (isExpanded && panelMode === mode) {
+      collapse();
+    } else {
+      onOpenPanel(mode);
+      expand();
+    }
+  };
+
+  const dockItems: ReactionDockItem[] = [
+    {
+      label: 'Work',
+      active: !isExpanded && isRouteActive('/work'),
+      onClick: () => {
+        collapse();
+        router.push('/work');
+      },
+      icon: <LayersIcon size={16} />,
+    },
+    {
+      label: 'Store',
+      active: !isExpanded && isRouteActive('/store'),
+      badge: count > 0 ? count : undefined,
+      onClick: () => {
+        collapse();
+        router.push('/store');
+      },
+      icon: <ShoppingBagIcon size={16} />,
+    },
+    {
+      label: 'Tools',
+      active: !isExpanded && isRouteActive('/tools'),
+      onClick: () => {
+        collapse();
+        router.push('/tools');
+      },
+      icon: <SlidersIcon size={16} />,
+    },
+    {
+      label: 'Home',
+      active: !isExpanded && isRouteActive('/'),
+      onClick: () => {
+        collapse();
+        router.push('/');
+      },
+      icon: (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/brand/logos/sowebuild-symbol.svg"
+          alt=""
+          width={18}
+          height={18}
+          className={cn(
+            'h-[18px] w-[18px] transition-transform duration-200',
+            !isExpanded && isRouteActive('/') && 'brightness-0 invert'
+          )}
+        />
+      ),
+    },
+    {
+      label: 'Guides',
+      active: !isExpanded && isRouteActive('/blogs'),
+      onClick: () => {
+        collapse();
+        router.push('/blogs');
+      },
+      icon: <BookOpenIcon size={16} />,
+    },
+    {
+      label: 'Search',
+      active: isExpanded && panelMode === 'search',
+      onClick: () => handlePanelClick('search'),
+      icon: <SearchIcon size={16} />,
+    },
+    {
+      label: 'Inquiry',
+      active: (isExpanded && panelMode === 'inquiry') || (!isExpanded && isRouteActive('/inquiry')),
+      onClick: () => handlePanelClick('inquiry'),
+      icon: <MessageCircleIcon size={16} />,
+    },
+  ];
+
+  return <ReactionDock items={dockItems} />;
+}
+
+function DockExpandedPanel({
+  userEmail,
+  count,
+  panelMode,
+  onModeChange,
+  onOpenCart,
+}: {
+  userEmail?: string | null;
+  count: number;
+  panelMode: DockPanelMode;
+  onModeChange: (mode: DockPanelMode) => void;
+  onOpenCart: () => void;
+}) {
+  const router = useRouter();
+  const { isExpanded, collapse } = useExpandableDock();
+
+  // Search state
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const [query, setQuery] = React.useState('');
+
+  // Quick Inquiry state
+  const [name, setName] = React.useState('');
+  const [email, setEmail] = React.useState('');
+  const [projectType, setProjectType] = React.useState<(typeof PROJECT_TYPES)[number]>(
+    PROJECT_TYPES[0]
+  );
+  const [brief, setBrief] = React.useState('');
+  const [submitting, setSubmitting] = React.useState(false);
+  const [inquiryError, setInquiryError] = React.useState<string | null>(null);
+  const [inquirySuccess, setInquirySuccess] = React.useState(false);
+
+  React.useEffect(() => {
+    if (isExpanded && panelMode === 'search') {
+      const id = window.setTimeout(() => searchInputRef.current?.focus(), 80);
+      return () => window.clearTimeout(id);
+    }
+  }, [isExpanded, panelMode]);
+
+  const searchResults = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return ALL_SEARCH_ENTRIES.slice(0, 6);
+    return ALL_SEARCH_ENTRIES.filter(
+      (entry) =>
+        entry.title.toLowerCase().includes(q) ||
+        entry.subtitle.toLowerCase().includes(q) ||
+        entry.keywords.includes(q)
+    ).slice(0, 6);
+  }, [query]);
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && searchResults[0]) {
+      e.preventDefault();
+      collapse();
+      router.push(searchResults[0].href);
+    }
+  };
+
+  const handleQuickInquiry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setInquiryError(null);
+    if (name.trim().length < 2) {
+      setInquiryError('Please enter your name.');
+      return;
+    }
+    if (!email.includes('@')) {
+      setInquiryError('Please enter a valid email.');
+      return;
+    }
+    if (brief.trim().length < 20) {
+      setInquiryError('Please share at least 20 characters about your project.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          projectType,
+          budgetRange: 'Not sure yet',
+          timeline: 'Flexible',
+          brief: brief.trim(),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setInquiryError(data.error || 'Could not send inquiry. Please try again.');
+        return;
+      }
+      setInquirySuccess(true);
+      setName('');
+      setEmail('');
+      setBrief('');
+    } catch {
+      setInquiryError('Network error. Try WhatsApp or the full inquiry page.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-3.5">
+      {/* Top Bar: Mode Switcher + Cart / Library */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+        <div className="inline-flex rounded-full border border-hairline bg-paper p-0.5">
+          <button
+            type="button"
+            onClick={() => onModeChange('search')}
+            className={cn(
+              'inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-bold transition-colors',
+              panelMode === 'search'
+                ? 'bg-brand text-pure shadow-xs'
+                : 'text-charcoal hover:text-ink'
+            )}
+          >
+            <SearchIcon size={14} />
+            Search
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setInquirySuccess(false);
+              setInquiryError(null);
+              onModeChange('inquiry');
+            }}
+            className={cn(
+              'inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-bold transition-colors',
+              panelMode === 'inquiry'
+                ? 'bg-brand text-pure shadow-xs'
+                : 'text-charcoal hover:text-ink'
+            )}
+          >
+            <MessageCircleIcon size={14} />
+            Quick Inquiry
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              collapse();
+              onOpenCart();
+            }}
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-pure px-2.5 font-mono text-[10px] font-bold text-ink transition-colors hover:border-brand/50 hover:bg-lilac"
+          >
+            <ShoppingBagIcon size={14} className="text-brand-deep" />
+            <span>Cart</span>
+            {count > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] text-pure">
+                {count}
+              </span>
+            )}
+          </button>
+
+          <Link
+            href={userEmail ? '/account' : '/auth/signin'}
+            onClick={collapse}
+            className="inline-flex h-7 items-center gap-1 rounded-full border border-hairline bg-pure px-2.5 font-mono text-[10px] font-bold text-ink transition-colors hover:border-brand/50 hover:bg-lilac"
+          >
+            <UserIcon size={14} className="text-brand-deep" />
+            <span>{userEmail ? 'Library' : 'Sign in'}</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* SEARCH PANEL */}
+      {panelMode === 'search' && (
+        <div className="flex min-h-0 flex-1 flex-col gap-3">
+          <div className="relative">
+            <SearchIcon
+              size={16}
+              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+            />
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Search software, tools, books, guides..."
+              className="h-10 w-full rounded-[14px] border border-hairline bg-pure pr-12 pl-10 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+            />
+            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-hairline bg-alabaster px-1.5 py-0.5 font-mono text-[9px] font-bold text-muted">
+              ESC
+            </span>
+          </div>
+
+          <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
+            {searchResults.length === 0 ? (
+              <div className="rounded-[14px] border border-hairline bg-pure p-6 text-center">
+                <p className="text-sm font-semibold text-ink">No matching results</p>
+                <p className="mt-1 text-xs text-muted">
+                  Try searching for &ldquo;QR&rdquo;, &ldquo;Hotel&rdquo;, &ldquo;Playbook&rdquo;, or
+                  &ldquo;Work&rdquo;.
+                </p>
+              </div>
+            ) : (
+              searchResults.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onClick={collapse}
+                  className="group flex items-center justify-between gap-3 rounded-[14px] border border-transparent bg-pure/80 px-3.5 py-2.5 transition-colors hover:border-brand/35 hover:bg-lilac/65"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full border border-hairline bg-lilac px-2 py-0.5 font-mono text-[9px] font-bold text-brand-deep">
+                        {item.badge}
+                      </span>
+                      <span className="truncate font-sans text-sm font-bold text-ink">
+                        {item.title}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-charcoal">{item.subtitle}</p>
+                  </div>
+                  <ArrowRightIcon
+                    size={14}
+                    className="shrink-0 text-muted transition-colors group-hover:text-brand-deep"
+                  />
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* QUICK INQUIRY PANEL */}
+      {panelMode === 'inquiry' && (
+        <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto pr-0.5">
+          {inquirySuccess ? (
+            <div className="flex flex-1 flex-col items-center justify-center rounded-[16px] border border-hairline bg-pure p-6 text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--swb-live-bg)] text-[var(--swb-mint)]">
+                <CheckIcon size={18} />
+              </div>
+              <p className="mt-3 font-sans text-base font-bold text-ink">Inquiry Sent</p>
+              <p className="mt-1 max-w-xs text-xs text-charcoal">
+                {BRAND.founder} will reply directly within 24 hours.
+              </p>
+              <button
+                type="button"
+                onClick={() => setInquirySuccess(false)}
+                className="mt-4 cursor-pointer rounded-full border border-hairline bg-alabaster px-4 py-1.5 font-mono text-[11px] font-bold text-ink hover:border-brand/40"
+              >
+                Send Another
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleQuickInquiry} className="flex flex-1 flex-col gap-2.5">
+              <div className="flex flex-wrap gap-1.5">
+                {QUICK_PROJECT_TYPES.map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setProjectType(type)}
+                    className={cn(
+                      'cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold transition-colors',
+                      projectType === type
+                        ? 'border-brand bg-lilac text-brand-deep'
+                        : 'border-hairline bg-pure text-charcoal hover:border-brand/40'
+                    )}
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  className="h-9 rounded-[12px] border border-hairline bg-pure px-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+                />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email address"
+                  className="h-9 rounded-[12px] border border-hairline bg-pure px-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              <textarea
+                rows={3}
+                required
+                value={brief}
+                onChange={(e) => setBrief(e.target.value)}
+                placeholder="Tell us what you want to build (min. 20 chars)..."
+                className="w-full resize-none rounded-[12px] border border-hairline bg-pure p-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+              />
+
+              {inquiryError && (
+                <p className="font-mono text-[11px] font-semibold text-[var(--swb-danger)]">
+                  {inquiryError}
+                </p>
+              )}
+
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-2">
+                  <a
+                    href={BRAND.whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--swb-mint-border)] bg-[var(--swb-mint-bg)] px-3 font-mono text-[10px] font-bold text-[var(--swb-mint)] hover:bg-[#DCFCE7]"
+                  >
+                    <MessageCircleIcon size={14} />
+                    WhatsApp
+                  </a>
+                  <Link
+                    href="/inquiry"
+                    onClick={collapse}
+                    className="font-mono text-[10px] font-bold text-muted underline-offset-4 hover:text-brand-deep hover:underline"
+                  >
+                    Full form &rarr;
+                  </Link>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-4 font-mono text-[11px] font-bold text-alabaster transition-colors hover:bg-brand-deep disabled:opacity-50"
+                >
+                  {submitting ? 'Sending...' : 'Send Inquiry'}
+                  <ArrowRightIcon size={14} />
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function StudioHeader({ userEmail }: { userEmail?: string | null }) {
-  const pathname = usePathname();
   const { count, setDrawerOpen } = useCart();
-  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [panelMode, setPanelMode] = React.useState<DockPanelMode>('search');
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 border-b border-hairline bg-[rgba(250,248,245,0.84)] backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-6">
-          <Link
-            href="/"
-            data-cursor="interactive"
-            className="inline-flex shrink-0 items-center py-2"
-            aria-label="SoWeBuild Home"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/logos/sowebuild-logo-light.svg"
-              alt="SoWeBuild"
-              width={142}
-              height={24}
-              className="h-6 w-auto"
+      <EcosystemArcPicker />
+      <nav aria-label="Primary studio dock">
+        <ExpandableDock
+          collapsedWidth="min(92vw, 356px)"
+          expandedWidth="min(92vw, 580px)"
+          expandedHeight="min(76vh, 420px)"
+          headerClickToggles={false}
+          headerContent={
+            <DockBarContent
+              count={count}
+              panelMode={panelMode}
+              onOpenPanel={setPanelMode}
             />
-          </Link>
-
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
-            {NAV_LINKS.map((item) => {
-              const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  data-cursor="interactive"
-                  className={cn(
-                    'relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200',
-                    active ? 'text-ink font-semibold' : 'text-charcoal hover:text-ink'
-                  )}
-                >
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-brand"
-                    />
-                  )}
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label={`Open cart (${count} items)`}
-              data-cursor="interactive"
-              className="group relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-hairline bg-pure text-ink transition-colors hover:border-brand/50 hover:bg-lilac"
-            >
-              <ShoppingBagIcon size={16} />
-              {count > 0 && (
-                <span className="absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 font-mono text-[10px] font-bold text-pure">
-                  {count}
-                </span>
-              )}
-            </button>
-
-            <Link
-              href={userEmail ? '/account' : '/auth/signin'}
-              aria-label={userEmail ? 'Open Account Library' : 'Sign In'}
-              data-cursor="interactive"
-              className="hidden h-9 items-center gap-1.5 rounded-full border border-hairline bg-pure px-3 text-xs font-semibold text-ink transition-colors hover:border-brand/50 hover:bg-lilac sm:inline-flex"
-            >
-              <UserIcon size={14} className="text-brand-deep" />
-              <span>{userEmail ? 'Library' : 'Sign in'}</span>
-            </Link>
-
-            <div className="hidden md:block">
-              <MagneticButton href="/inquiry" variant="ink" size="sm">
-                Start a Project
-                <ArrowRightIcon size={14} />
-              </MagneticButton>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-hairline bg-pure text-ink md:hidden"
-            >
-              <MenuIcon size={18} />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <StudioDrawer
-        open={mobileOpen}
-        onOpenChange={setMobileOpen}
-        title="Navigation"
-        description={BRAND.tagline}
-        widthClassName="max-w-sm"
-      >
-        <div className="flex flex-col gap-2">
-          {NAV_LINKS.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  'flex items-center justify-between rounded-[14px] border px-4 py-3.5 text-base font-semibold transition-colors',
-                  active
-                    ? 'border-brand/40 bg-lilac text-ink'
-                    : 'border-hairline bg-pure text-ink hover:bg-lilac/50'
-                )}
-              >
-                <span>{item.label}</span>
-                <ArrowRightIcon size={16} className="text-brand-deep" />
-              </Link>
-            );
-          })}
-          <Link
-            href={userEmail ? '/account' : '/auth/signin'}
-            onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-between rounded-[14px] border border-hairline bg-pure px-4 py-3.5 text-base font-semibold text-ink"
-          >
-            <span>{userEmail ? 'My Library' : 'Sign In / Account'}</span>
-            <UserIcon size={16} className="text-brand-deep" />
-          </Link>
-        </div>
-
-        <div className="mt-6 space-y-2.5 border-t border-hairline pt-6">
-          <StudioButton
-            href="/inquiry"
-            variant="ink"
-            className="w-full"
-            onClick={() => setMobileOpen(false)}
-          >
-            Start a Project
-            <ArrowRightIcon size={16} />
-          </StudioButton>
-          <StudioButton
-            href={BRAND.whatsappHref}
-            external
-            variant="whatsapp"
-            className="w-full"
-          >
-            <MessageCircleIcon size={16} />
-            WhatsApp {BRAND.whatsappDisplay}
-          </StudioButton>
-        </div>
-      </StudioDrawer>
+          }
+        >
+          <DockExpandedPanel
+            userEmail={userEmail}
+            count={count}
+            panelMode={panelMode}
+            onModeChange={setPanelMode}
+            onOpenCart={() => setDrawerOpen(true)}
+          />
+        </ExpandableDock>
+      </nav>
     </>
   );
 }

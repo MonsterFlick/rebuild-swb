@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import LineCursor from '@/components/motion/LineCursor';
 
 export function PrecisionCursor() {
+  const pathname = usePathname();
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -22,7 +24,7 @@ export function PrecisionCursor() {
     };
   }, []);
 
-  if (!enabled) return null;
+  if (!enabled || pathname === '/') return null;
 
   return (
     <div

@@ -11,6 +11,40 @@ interface WorkArtworkProps {
  * so showcase frames load instantaneously with zero layout shift (CLS = 0).
  */
 export function WorkArtwork({ variant, className }: WorkArtworkProps) {
+  if (variant === 'fertisure') {
+    return (
+      <div className={cn('relative h-full w-full overflow-hidden bg-alabaster', className)}>
+        <video
+          src="/media/work/fertisure-scroll.mp4"
+          poster="/media/work/fertisure-poster.png"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          className="h-full w-full object-cover object-top"
+        />
+      </div>
+    );
+  }
+
+  if (variant === 'alphatech-nutrition') {
+    return (
+      <div className={cn('relative h-full w-full overflow-hidden bg-ink', className)}>
+        <video
+          src="/media/work/alphatech-nutrition-scroll.mp4"
+          poster="/media/work/alphatech-nutrition-poster.png"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          className="h-full w-full object-cover object-top"
+        />
+      </div>
+    );
+  }
+
   if (variant === 'hotel-ms' || variant === 'hotel-management-system') {
     return (
       <div

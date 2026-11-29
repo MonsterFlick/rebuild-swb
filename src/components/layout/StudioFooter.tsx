@@ -9,7 +9,7 @@ export function StudioFooter() {
       data-surface="dark"
       className="border-t border-hairline-dark bg-ink text-alabaster"
     >
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-20">
+      <div className="mx-auto max-w-6xl px-5 pt-16 pb-28 sm:px-6 lg:pt-20 lg:pb-32">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center" aria-label="SoWeBuild Home">

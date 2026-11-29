@@ -1,6 +1,6 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { EyebrowPill } from '@/components/studio/EyebrowPill';
-import { SplitHeadline } from '@/components/studio/SplitHeadline';
+import { SectionPageShell } from '@/components/studio/SectionPageShell';
 import { StoreCatalog } from '@/components/store/StoreCatalog';
 import { STORE_PRODUCTS } from '@/content/store/products';
 
@@ -12,24 +12,15 @@ export const metadata: Metadata = {
 
 export default function StorePage() {
   return (
-    <section className="py-16 lg:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="mb-12 max-w-2xl">
-          <EyebrowPill>SOWEBUILD STORE · FREE &amp; PAID RELEASES</EyebrowPill>
-          <SplitHeadline
-            as="h1"
-            size="section"
-            line1="Studio software."
-            line2="Ready to deploy."
-            className="mt-4"
-          />
-          <p className="mt-4 text-base text-charcoal">
-            Signed installers and playbooks delivered directly from Cloudflare R2 to your library.
-          </p>
-        </div>
-
+    <SectionPageShell
+      eyebrow="SOWEBUILD STORE · FREE & PAID RELEASES"
+      brandWords={['Studio', 'software']}
+      highlightWords={['ready', 'to', 'deploy']}
+      description="Signed installers and playbooks delivered directly from Cloudflare R2 to your library."
+    >
+      <Suspense fallback={<div className="h-64 rounded-[20px] border border-hairline bg-pure" />}>
         <StoreCatalog products={STORE_PRODUCTS} />
-      </div>
-    </section>
+      </Suspense>
+    </SectionPageShell>
   );
 }

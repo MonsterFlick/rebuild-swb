@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { SegmentedTabs } from '@/components/studio/SegmentedTabs';
 import { ShowcaseFrame } from '@/components/studio/Surfaces';
 import { StudioInput } from '@/components/studio/StudioControls';
@@ -21,9 +22,25 @@ function PlatformIcon({ platform }: { platform: StorePlatform }) {
 }
 
 export function StoreCatalog({ products }: { products: StoreProduct[] }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawCategory = searchParams.get('category') || 'All';
+  const category = STORE_CATEGORIES.includes(rawCategory as (typeof STORE_CATEGORIES)[number])
+    ? rawCategory
+    : 'All';
   const [pricingFilter, setPricingFilter] = React.useState<'all' | 'free' | 'paid'>('all');
-  const [category, setCategory] = React.useState<string>('All');
   const [query, setQuery] = React.useState('');
+
+  const handleCategoryChange = (next: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === 'All') {
+      params.delete('category');
+    } else {
+      params.set('category', next);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/store?${qs}` : '/store', { scroll: false });
+  };
 
   const visibleCategories = React.useMemo(
     () =>
@@ -90,7 +107,7 @@ export function StoreCatalog({ products }: { products: StoreProduct[] }) {
             key={cat}
             type="button"
             data-cursor="interactive"
-            onClick={() => setCategory(cat)}
+            onClick={() => handleCategoryChange(cat)}
             className={cn(
               'cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold transition-colors',
               category === cat

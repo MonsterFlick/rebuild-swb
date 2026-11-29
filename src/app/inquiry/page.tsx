@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { EyebrowPill } from '@/components/studio/EyebrowPill';
-import { SplitHeadline } from '@/components/studio/SplitHeadline';
+import { SectionPageShell } from '@/components/studio/SectionPageShell';
 import { StudioButton } from '@/components/studio/StudioButton';
 import { CopyEmailChip, InquiryForm } from '@/components/inquiry/InquiryForm';
 import { MessageCircleIcon } from '@/components/icons';
@@ -20,23 +19,25 @@ export default async function InquiryPage({
   const params = await searchParams;
 
   return (
-    <section className="py-16 lg:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <EyebrowPill pulse>PROJECT INQUIRY</EyebrowPill>
-            <SplitHeadline
-              as="h1"
-              size="section"
-              line1="Start a build."
-              line2="Talk directly to engineering."
-              className="mt-4"
-            />
-            <p className="mt-4 text-base leading-relaxed text-charcoal">
-              Direct response from {BRAND.founder} within 24 hours. Zero account managers.
+    <SectionPageShell
+      eyebrow="PROJECT INQUIRY · DIRECT TO ENGINEERING"
+      pulse
+      brandWords={['Start', 'a', 'build']}
+      highlightWords={['talk', 'to', 'builders']}
+      description={`Direct response from ${BRAND.founder} within 24 hours. Zero account managers.`}
+    >
+      <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-5 lg:sticky lg:top-10">
+          <div className="rounded-[24px] border border-hairline bg-pure p-6 shadow-[var(--shadow-subtle)] sm:p-8">
+            <div className="font-mono text-[11px] font-bold tracking-[0.12em] text-brand-deep uppercase">
+              DIRECT CHANNELS
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-charcoal">
+              Prefer a fast chat before scoping? Reach out directly on WhatsApp or copy our studio
+              email.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <StudioButton href={BRAND.whatsappHref} external variant="whatsapp" size="sm">
                 <MessageCircleIcon size={16} />
                 WhatsApp {BRAND.whatsappDisplay}
@@ -44,17 +45,17 @@ export default async function InquiryPage({
               <CopyEmailChip />
             </div>
 
-            <div className="mt-10 space-y-2 border-t border-hairline pt-6 font-mono text-xs text-muted">
+            <div className="mt-8 space-y-2 border-t border-hairline pt-5 font-mono text-xs text-muted">
               <div>LOCATION · {BRAND.locationShort.toUpperCase()}</div>
               <div>CALLING · {BRAND.callingDisplay}</div>
             </div>
           </div>
+        </div>
 
-          <div className="lg:col-span-7">
-            <InquiryForm referenceSlug={params.ref} />
-          </div>
+        <div className="lg:col-span-7">
+          <InquiryForm referenceSlug={params.ref} />
         </div>
       </div>
-    </section>
+    </SectionPageShell>
   );
 }

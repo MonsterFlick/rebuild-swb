@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { EyebrowPill } from '@/components/studio/EyebrowPill';
-import { SplitHeadline } from '@/components/studio/SplitHeadline';
+import { SectionPageShell } from '@/components/studio/SectionPageShell';
 import { ToolsHub } from '@/components/tools/ToolsHub';
 import { TOOLS_REGISTRY } from '@/tools/registry';
 
@@ -12,21 +11,13 @@ export const metadata: Metadata = {
 
 export default function ToolsPage() {
   return (
-    <section className="py-16 lg:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="mb-12 max-w-2xl">
-          <EyebrowPill>FREE BROWSER UTILITIES · NO SIGN-UP</EyebrowPill>
-          <SplitHeadline
-            as="h1"
-            size="section"
-            line1="Instant tools."
-            line2="100% local in your browser."
-            className="mt-4"
-          />
-        </div>
-
-        <ToolsHub tools={TOOLS_REGISTRY} />
-      </div>
-    </section>
+    <SectionPageShell
+      eyebrow="FREE BROWSER UTILITIES · NO SIGN-UP"
+      brandWords={['Instant', 'tools']}
+      highlightWords={['100%', 'local', 'in', 'browser']}
+      description="Fast, privacy-first utilities that run completely inside your browser tab."
+    >
+      <ToolsHub tools={TOOLS_REGISTRY} />
+    </SectionPageShell>
   );
 }

@@ -1,6 +1,6 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { EyebrowPill } from '@/components/studio/EyebrowPill';
-import { SplitHeadline } from '@/components/studio/SplitHeadline';
+import { SectionPageShell } from '@/components/studio/SectionPageShell';
 import { BlogsHub } from '@/components/blogs/BlogsHub';
 import { getPublishedBlogs } from '@/lib/content';
 
@@ -14,21 +14,15 @@ export default function BlogsPage() {
   const posts = getPublishedBlogs(false);
 
   return (
-    <section className="py-16 lg:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="mb-12 max-w-2xl">
-          <EyebrowPill>BLOGS &amp; GUIDES · WEEKLY ENGINEERING</EyebrowPill>
-          <SplitHeadline
-            as="h1"
-            size="section"
-            line1="Engineering notes."
-            line2="Written by the builders."
-            className="mt-4"
-          />
-        </div>
-
+    <SectionPageShell
+      eyebrow="BLOGS & GUIDES · WEEKLY ENGINEERING"
+      brandWords={['Engineering', 'guides']}
+      highlightWords={['written', 'by', 'builders']}
+      description="Architecture blueprints, production notes, and edge-native deep dives."
+    >
+      <Suspense fallback={<div className="h-64 rounded-[20px] border border-hairline bg-pure" />}>
         <BlogsHub posts={posts} />
-      </div>
-    </section>
+      </Suspense>
+    </SectionPageShell>
   );
 }
