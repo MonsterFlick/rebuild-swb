@@ -15,6 +15,7 @@ import {
   getPlacementsForPlatform,
   PLACEMENT_SPECS,
   PLATFORM_SPECS,
+  resolveSafeZonesForFormat,
 } from '@/tools/social-preview-config';
 import { filterPublishedBlogs, type BlogPostMeta } from '@/lib/content';
 
@@ -199,12 +200,24 @@ describe('Social Media Preview & Safe Area Config', () => {
       for (const fmt of pl.formats) {
         expect(fmt.width).toBeGreaterThan(0);
         expect(fmt.height).toBeGreaterThan(0);
-      }
-      for (const zone of pl.safeZones) {
-        expect(zone.x).toBeGreaterThanOrEqual(0);
-        expect(zone.y).toBeGreaterThanOrEqual(0);
-        expect(zone.x + zone.w).toBeLessThanOrEqual(1.001);
-        expect(zone.y + zone.h).toBeLessThanOrEqual(1.001);
+
+        const resolved = resolveSafeZonesForFormat(pl, fmt);
+        expect(resolved.length).toBeGreaterThanOrEqual(1);
+
+        const primary = resolved[0]!;
+        expect(primary.px.w).toBeGreaterThan(0);
+        expect(primary.px.h).toBeGreaterThan(0);
+        expect(primary.px.left + primary.px.w + primary.px.right).toBe(fmt.width);
+        expect(primary.px.top + primary.px.h + primary.px.bottom).toBe(fmt.height);
+
+        for (const zone of resolved) {
+          expect(zone.x).toBeGreaterThanOrEqual(0);
+          expect(zone.y).toBeGreaterThanOrEqual(0);
+          expect(zone.x + zone.w).toBeLessThanOrEqual(1.001);
+          expect(zone.y + zone.h).toBeLessThanOrEqual(1.001);
+          expect(zone.px.left + zone.px.w + zone.px.right).toBe(fmt.width);
+          expect(zone.px.top + zone.px.h + zone.px.bottom).toBe(fmt.height);
+        }
       }
     }
   });

@@ -1,7 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import type { FormatPreset, PlacementSpec } from '@/tools/social-preview-config';
+import {
+  resolveSafeZonesForFormat,
+  type FormatPreset,
+  type PlacementSpec,
+} from '@/tools/social-preview-config';
+import { cn } from '@/lib/utils';
 
 interface SafeAreaOverlayProps {
   placement: PlacementSpec;
@@ -9,19 +14,30 @@ interface SafeAreaOverlayProps {
   visible: boolean;
 }
 
-export function SafeAreaOverlay({ placement, format, visible }: SafeAreaOverlayProps) {
-  if (!visible || placement.safeZones.length === 0) return null;
+const ANCHOR_CLASSES = {
+  'top-left': 'top-1.5 left-1.5',
+  'top-right': 'top-1.5 right-1.5',
+  'bottom-left': 'bottom-1.5 left-1.5',
+  'bottom-right': 'bottom-1.5 right-1.5',
+  'center-top': 'top-1.5 left-1/2 -translate-x-1/2',
+} as const;
 
-  const primaryRectZone = placement.safeZones.find(
-    (z) => z.tone === 'safe' && z.shape !== 'circle'
+export function SafeAreaOverlay({ placement, format, visible }: SafeAreaOverlayProps) {
+  const zones = React.useMemo(
+    () => resolveSafeZonesForFormat(placement, format),
+    [placement, format]
   );
+
+  if (!visible || zones.length === 0) return null;
+
+  const primaryRectZone = zones.find((z) => z.tone === 'safe' && z.shape !== 'circle');
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
     >
-      {/* Subtle outer danger tint outside the primary rectangular safe zone */}
+      {/* Translucent danger tint strictly outside the active safe box */}
       {primaryRectZone && (
         <svg
           viewBox="0 0 100 100"
@@ -30,23 +46,26 @@ export function SafeAreaOverlay({ placement, format, visible }: SafeAreaOverlayP
         >
           <path
             d={`M0,0 H100 V100 H0 Z M${primaryRectZone.x * 100},${primaryRectZone.y * 100} V${(primaryRectZone.y + primaryRectZone.h) * 100} H${(primaryRectZone.x + primaryRectZone.w) * 100} V${primaryRectZone.y * 100} Z`}
-            fill="rgba(220, 38, 38, 0.22)"
+            fill="rgba(220, 38, 38, 0.20)"
             fillRule="evenodd"
           />
         </svg>
       )}
 
-      {placement.safeZones.map((zone) => {
-        const pxW = Math.round(zone.w * format.width);
-        const pxH = Math.round(zone.h * format.height);
+      {zones.map((zone) => {
         const borderClass =
           zone.tone === 'safe'
             ? 'border-[#10B981]'
             : zone.tone === 'caution'
-              ? 'border-[#F59E0B]'
+              ? 'border-[#F59E0B] bg-[#F59E0B]/10'
               : 'border-[#EF4444]';
         const pillTextClass =
           zone.tone === 'safe' ? 'text-[#6EE7B7]' : 'text-[#FDE68A]';
+        const anchor = zone.labelAnchor ?? 'top-left';
+        const tagText =
+          zone.tone === 'safe'
+            ? `${zone.shortLabel ?? 'SAFE'} · ${zone.px.w}×${zone.px.h}`
+            : zone.shortLabel ?? zone.label;
 
         return (
           <div
@@ -57,14 +76,20 @@ export function SafeAreaOverlay({ placement, format, visible }: SafeAreaOverlayP
               width: `${zone.w * 100}%`,
               height: `${zone.h * 100}%`,
             }}
-            className={`absolute border-2 border-dashed ${borderClass} ${
+            className={cn(
+              'absolute border-2 border-dashed',
+              borderClass,
               zone.shape === 'circle' ? 'rounded-full' : 'rounded-[4px]'
-            }`}
+            )}
           >
             <span
-              className={`absolute top-1.5 left-1.5 inline-flex max-w-[calc(100%-12px)] truncate rounded-full bg-[#140E24]/88 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.04em] ${pillTextClass}`}
+              className={cn(
+                'absolute inline-flex whitespace-nowrap rounded-full bg-[#140E24]/90 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.04em] shadow-xs',
+                pillTextClass,
+                ANCHOR_CLASSES[anchor]
+              )}
             >
-              {zone.label} · {pxW}×{pxH}
+              {tagText}
             </span>
           </div>
         );

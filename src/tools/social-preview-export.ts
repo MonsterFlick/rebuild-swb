@@ -1,4 +1,8 @@
-import type { FormatPreset, PlacementSpec } from '@/tools/social-preview-config';
+import {
+  resolveSafeZonesForFormat,
+  type FormatPreset,
+  type PlacementSpec,
+} from '@/tools/social-preview-config';
 
 export interface CropTransform {
   zoom: number;
@@ -9,28 +13,35 @@ export interface CropTransform {
 function drawSafeZonesToContext(
   ctx: CanvasRenderingContext2D,
   placement: PlacementSpec,
-  width: number,
-  height: number,
+  format: FormatPreset,
   transparentMode: boolean
 ) {
-  const fontScale = Math.max(1, Math.min(2.2, width / 900));
+  const { width, height } = format;
+  const fontScale = Math.max(0.85, Math.min(2.2, width / 900));
+  const zones = resolveSafeZonesForFormat(placement, format);
 
-  for (const zone of placement.safeZones) {
-    const zx = zone.x * width;
-    const zy = zone.y * height;
-    const zw = zone.w * width;
-    const zh = zone.h * height;
+  for (const zone of zones) {
+    const zx = zone.px.x;
+    const zy = zone.px.y;
+    const zw = zone.px.w;
+    const zh = zone.px.h;
 
-    // Translucent danger mask outside the primary safe zone
     if (zone.tone === 'safe' && zone.shape !== 'circle') {
       ctx.save();
       ctx.fillStyle = transparentMode
         ? 'rgba(220, 38, 38, 0.14)'
-        : 'rgba(220, 38, 38, 0.18)';
+        : 'rgba(220, 38, 38, 0.20)';
       ctx.beginPath();
       ctx.rect(0, 0, width, height);
       ctx.rect(zx + zw, zy, -zw, zh); // counterclockwise cutout
       ctx.fill('evenodd');
+      ctx.restore();
+    }
+
+    if (zone.tone === 'caution') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+      ctx.fillRect(zx, zy, zw, zh);
       ctx.restore();
     }
 
@@ -53,20 +64,33 @@ function drawSafeZonesToContext(
     }
     ctx.restore();
 
-    // Crisp Label Pill
-    const safePxW = Math.round(zw);
-    const safePxH = Math.round(zh);
-    const labelText = `${zone.label} (${safePxW} × ${safePxH}px)`;
-    const padX = Math.round(14 * fontScale);
-    const pillH = Math.round(30 * fontScale);
-    ctx.font = `700 ${Math.round(13 * fontScale)}px ui-monospace, SFMono-Regular, monospace`;
+    const labelText =
+      zone.tone === 'safe'
+        ? `${zone.label} (${zw} × ${zh}px)`
+        : `${zone.shortLabel ?? zone.label}`;
+    const padX = Math.round(12 * fontScale);
+    const pillH = Math.round(28 * fontScale);
+    ctx.font = `700 ${Math.round(12 * fontScale)}px ui-monospace, SFMono-Regular, monospace`;
     const textW = ctx.measureText(labelText).width;
     const pillW = Math.min(width - 24, textW + padX * 2);
-    const pillX = Math.max(12, Math.min(width - pillW - 12, zx + 12));
-    const pillY = Math.max(12, zy + 12);
+
+    let pillX = zx + 12;
+    let pillY = zy + 12;
+    if (zone.labelAnchor === 'top-right') {
+      pillX = zx + zw - pillW - 12;
+    } else if (zone.labelAnchor === 'bottom-right') {
+      pillX = zx + zw - pillW - 12;
+      pillY = zy + zh - pillH - 12;
+    } else if (zone.labelAnchor === 'bottom-left') {
+      pillY = zy + zh - pillH - 12;
+    } else if (zone.labelAnchor === 'center-top') {
+      pillX = zx + (zw - pillW) / 2;
+    }
+    pillX = Math.max(10, Math.min(width - pillW - 10, pillX));
+    pillY = Math.max(10, Math.min(height - pillH - 10, pillY));
 
     ctx.save();
-    ctx.fillStyle = 'rgba(20, 14, 36, 0.88)';
+    ctx.fillStyle = 'rgba(20, 14, 36, 0.90)';
     ctx.beginPath();
     ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
     ctx.fill();
@@ -78,21 +102,21 @@ function drawSafeZonesToContext(
     ctx.restore();
   }
 
-  // Outer canvas border + bottom metadata & sowebuild.in watermark
+  // Outer frame border + compact bottom sowebuild.in footer
   ctx.save();
   ctx.strokeStyle = 'rgba(124, 58, 237, 0.55)';
   ctx.lineWidth = Math.max(2, Math.round(2 * fontScale));
   ctx.strokeRect(1, 1, width - 2, height - 2);
 
   const footerText = `${placement.name.toUpperCase()} · ${width}×${height}PX · MADE WITH SOWEBUILD.IN`;
-  const fSize = Math.round(12 * fontScale);
+  const fSize = Math.round(11 * fontScale);
   ctx.font = `700 ${fSize}px ui-monospace, SFMono-Regular, monospace`;
-  const fW = ctx.measureText(footerText).width + Math.round(28 * fontScale);
-  const fH = Math.round(28 * fontScale);
+  const fW = Math.min(width - 24, ctx.measureText(footerText).width + Math.round(24 * fontScale));
+  const fH = Math.round(26 * fontScale);
   const fX = (width - fW) / 2;
-  const fY = height - fH - Math.round(14 * fontScale);
+  const fY = height - fH - Math.round(12 * fontScale);
 
-  ctx.fillStyle = 'rgba(20, 14, 36, 0.86)';
+  ctx.fillStyle = 'rgba(20, 14, 36, 0.88)';
   ctx.beginPath();
   ctx.roundRect(fX, fY, fW, fH, fH / 2);
   ctx.fill();
@@ -100,7 +124,7 @@ function drawSafeZonesToContext(
   ctx.fillStyle = '#FAF8F5';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(footerText, width / 2, fY + fH / 2 + 1);
+  ctx.fillText(footerText, width / 2, fY + fH / 2 + 1, fW - 16);
   ctx.restore();
 }
 
@@ -126,9 +150,8 @@ export function exportTransparentSafeGuidePng(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Transparent background (alpha = 0)
   ctx.clearRect(0, 0, format.width, format.height);
-  drawSafeZonesToContext(ctx, placement, format.width, format.height, true);
+  drawSafeZonesToContext(ctx, placement, format, true);
   triggerCanvasPngDownload(
     canvas,
     `sowebuild-${placement.id}-${format.width}x${format.height}-safe-guide.png`
@@ -175,7 +198,7 @@ export function exportCroppedCreativePng(options: {
   }
 
   if (includeGuides) {
-    drawSafeZonesToContext(ctx, placement, format.width, format.height, false);
+    drawSafeZonesToContext(ctx, placement, format, false);
   }
 
   triggerCanvasPngDownload(

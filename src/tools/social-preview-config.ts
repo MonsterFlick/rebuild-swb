@@ -17,25 +17,52 @@ export type PlacementKind =
   | 'thumbnail'
   | 'multi-image';
 
-export interface FormatPreset {
-  id: string;
-  label: string;
-  width: number;
-  height: number;
-  ratioLabel: string;
-}
-
 export interface SafeZoneBox {
   id: string;
   label: string;
-  /** Normalized 0..1 coordinates relative to canvas */
+  shortLabel?: string;
+  /** Normalized 0..1 coordinates relative to active canvas */
   x: number;
   y: number;
   w: number;
   h: number;
   tone: 'safe' | 'caution' | 'danger';
   shape?: 'rect' | 'circle';
+  labelAnchor?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'center-top';
   marginNote?: string;
+}
+
+export interface PixelMarginsSpec {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  label?: string;
+  note?: string;
+  extraBoxes?: SafeZoneBox[];
+}
+
+export interface FormatPreset {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  ratioLabel: string;
+  /** Exact pixel margins for this specific format (overrides placement default margins if present) */
+  marginsPx?: PixelMarginsSpec;
+}
+
+export interface ResolvedSafeZone extends SafeZoneBox {
+  px: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+  };
 }
 
 export interface PlacementSpec {
@@ -60,6 +87,32 @@ export interface PlatformSpec {
   accentHex: string;
   tintHex: string;
   tagline: string;
+}
+
+function boxFromMargins(
+  id: string,
+  label: string,
+  shortLabel: string,
+  width: number,
+  height: number,
+  margins: PixelMarginsSpec,
+  shape: 'rect' | 'circle' = 'rect'
+): SafeZoneBox {
+  const safeW = Math.max(1, width - margins.left - margins.right);
+  const safeH = Math.max(1, height - margins.top - margins.bottom);
+  return {
+    id,
+    label,
+    shortLabel,
+    x: Number((margins.left / width).toFixed(6)),
+    y: Number((margins.top / height).toFixed(6)),
+    w: Number((safeW / width).toFixed(6)),
+    h: Number((safeH / height).toFixed(6)),
+    tone: 'safe',
+    shape,
+    labelAnchor: 'top-left',
+    marginNote: margins.note,
+  };
 }
 
 export const PLATFORM_SPECS: readonly PlatformSpec[] = [
@@ -122,26 +175,53 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     name: 'Grid Planner',
     shortName: 'Grid Planner',
     kind: 'grid-planner',
-    description: 'Arrange multiple posts and preview how your Instagram profile grid looks.',
+    description: 'Arrange posts and preview how your Instagram profile grid looks.',
     formats: [
-      { id: '3x4', label: '3:4 Grid (2025+)', width: 1080, height: 1440, ratioLabel: '3:4' },
-      { id: '1x1', label: '1:1 Classic Grid', width: 1080, height: 1080, ratioLabel: '1:1' },
+      {
+        id: '3x4',
+        label: '3:4 Grid (2025+)',
+        width: 1080,
+        height: 1440,
+        ratioLabel: '3:4',
+        marginsPx: {
+          left: 54,
+          top: 180,
+          right: 54,
+          bottom: 180,
+          note: 'Top/Bottom 180px keeps your focal area safe inside both 3:4 and 1:1 grid crops.',
+        },
+      },
+      {
+        id: '1x1',
+        label: '1:1 Classic Grid',
+        width: 1080,
+        height: 1080,
+        ratioLabel: '1:1',
+        marginsPx: {
+          left: 60,
+          top: 60,
+          right: 60,
+          bottom: 60,
+          note: '60px outer breathing margin around square tiles.',
+        },
+      },
     ],
     supportsMultiUpload: true,
     safeZones: [
       {
         id: 'ig-grid-center',
         label: '1:1 Center Crop Safe',
+        shortLabel: 'GRID SAFE',
         x: 0.05,
         y: 0.125,
         w: 0.9,
         h: 0.75,
         tone: 'safe',
-        marginNote: 'Keep focal subject inside center 75% height for 1:1 & 3:4 grid crops.',
+        marginNote: 'Top/Bottom 180px keeps focal area safe inside both 3:4 & 1:1 grid crops.',
       },
     ],
     safeNotes: [
-      'Newer Instagram profiles display 3:4 vertical tiles; keep key text inside the center 1:1 square so older views never clip.',
+      'Instagram profile tiles display as 3:4 (1080×1440); keep key text inside the center 1:1 window so square previews never clip.',
     ],
     seoTags: ['Instagram grid planner', 'Instagram feed planner', 'Instagram grid preview'],
   },
@@ -153,26 +233,79 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'standard',
     description: 'Preview single posts in 3:4, 4:5, 1:1, and 1.91:1 with grid-crop safety.',
     formats: [
-      { id: '4x5', label: '4:5 Portrait', width: 1080, height: 1350, ratioLabel: '4:5' },
-      { id: '3x4', label: '3:4 Tall', width: 1080, height: 1440, ratioLabel: '3:4' },
-      { id: '1x1', label: '1:1 Square', width: 1080, height: 1080, ratioLabel: '1:1' },
-      { id: '191x1', label: '1.91:1 Landscape', width: 1080, height: 566, ratioLabel: '1.91:1' },
+      {
+        id: '4x5',
+        label: '4:5 Portrait',
+        width: 1080,
+        height: 1350,
+        ratioLabel: '4:5',
+        marginsPx: {
+          left: 60,
+          top: 60,
+          right: 60,
+          bottom: 60,
+          note: '60px border padding avoids profile grid & mobile viewport edge clipping.',
+        },
+      },
+      {
+        id: '3x4',
+        label: '3:4 Tall',
+        width: 1080,
+        height: 1440,
+        ratioLabel: '3:4',
+        marginsPx: {
+          left: 60,
+          top: 180,
+          right: 60,
+          bottom: 180,
+          note: 'Top/Bottom 180px stays safe if cropped to 1:1 in older grids.',
+        },
+      },
+      {
+        id: '1x1',
+        label: '1:1 Square',
+        width: 1080,
+        height: 1080,
+        ratioLabel: '1:1',
+        marginsPx: {
+          left: 60,
+          top: 60,
+          right: 60,
+          bottom: 60,
+          note: '60px safe outer margin for square posts.',
+        },
+      },
+      {
+        id: '191x1',
+        label: '1.91:1 Landscape',
+        width: 1080,
+        height: 566,
+        ratioLabel: '1.91:1',
+        marginsPx: {
+          left: 60,
+          top: 40,
+          right: 60,
+          bottom: 40,
+          note: '40px top/bottom & 60px side margin for wide posts.',
+        },
+      },
     ],
     supportsVideo: true,
     safeZones: [
       {
         id: 'ig-post-safe',
-        label: 'Core Safe Frame (8% Margin)',
-        x: 0.08,
-        y: 0.1,
-        w: 0.84,
-        h: 0.8,
+        label: 'Core Safe Frame',
+        shortLabel: 'POST SAFE',
+        x: 60 / 1080,
+        y: 60 / 1350,
+        w: 960 / 1080,
+        h: 1230 / 1350,
         tone: 'safe',
-        marginNote: '8% horizontal / 10% vertical breathing margin avoids profile grid edge clipping.',
+        marginNote: '60px border padding avoids profile grid & mobile viewport edge clipping.',
       },
     ],
     safeNotes: [
-      '4:5 (1080 × 1350) and 3:4 (1080 × 1440) capture maximum vertical feed real estate.',
+      '4:5 (1080×1350) and 3:4 (1080×1440) capture maximum vertical feed real estate.',
     ],
     seoTags: [
       'Instagram post preview',
@@ -190,25 +323,78 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'carousel',
     description: 'Upload multiple slides, swipe through them, and check cover appearance.',
     formats: [
-      { id: '4x5', label: '4:5 Carousel', width: 1080, height: 1350, ratioLabel: '4:5' },
-      { id: '3x4', label: '3:4 Carousel', width: 1080, height: 1440, ratioLabel: '3:4' },
-      { id: '1x1', label: '1:1 Carousel', width: 1080, height: 1080, ratioLabel: '1:1' },
+      {
+        id: '4x5',
+        label: '4:5 Carousel',
+        width: 1080,
+        height: 1350,
+        ratioLabel: '4:5',
+        marginsPx: {
+          left: 60,
+          top: 90,
+          right: 60,
+          bottom: 110,
+          note: 'Top 90px clears slide badge (1/N); bottom 110px clears pagination dots.',
+          extraBoxes: [
+            {
+              id: 'ig-car-counter',
+              label: 'Slide Counter (1/N)',
+              shortLabel: '1/N BADGE',
+              x: 880 / 1080,
+              y: 28 / 1350,
+              w: 160 / 1080,
+              h: 64 / 1350,
+              tone: 'caution',
+              labelAnchor: 'bottom-right',
+            },
+          ],
+        },
+      },
+      {
+        id: '3x4',
+        label: '3:4 Carousel',
+        width: 1080,
+        height: 1440,
+        ratioLabel: '3:4',
+        marginsPx: {
+          left: 60,
+          top: 90,
+          right: 60,
+          bottom: 110,
+          note: 'Top 90px clears slide badge; bottom 110px clears pagination dots.',
+        },
+      },
+      {
+        id: '1x1',
+        label: '1:1 Carousel',
+        width: 1080,
+        height: 1080,
+        ratioLabel: '1:1',
+        marginsPx: {
+          left: 60,
+          top: 90,
+          right: 60,
+          bottom: 110,
+          note: 'Top 90px clears slide badge; bottom 110px clears pagination dots.',
+        },
+      },
     ],
     supportsMultiUpload: true,
     safeZones: [
       {
         id: 'ig-car-safe',
-        label: 'Slide Text Safe Area',
-        x: 0.08,
-        y: 0.08,
-        w: 0.84,
-        h: 0.8,
+        label: 'Carousel Safe Zone',
+        shortLabel: 'SLIDE SAFE',
+        x: 60 / 1080,
+        y: 90 / 1350,
+        w: 960 / 1080,
+        h: 1150 / 1350,
         tone: 'safe',
-        marginNote: 'Bottom 12% holds carousel pagination dots; top-right holds slide counter badge.',
+        marginNote: 'Top 90px clears slide badge (1/N); bottom 110px clears pagination dots.',
       },
     ],
     safeNotes: [
-      'Keep headlines clear of the top-right 1/N counter pill and bottom pagination dots.',
+      'Keep headlines clear of the top-right 1/N slide pill (90px) and bottom pagination dots (110px).',
     ],
     seoTags: ['Instagram carousel preview', 'carousel post preview', 'Instagram carousel size'],
   },
@@ -218,33 +404,65 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     name: 'Reel Previewer',
     shortName: 'Reels 9:16',
     kind: 'vertical-video',
-    description: 'Preview 9:16 Reels with Instagram interface overlays and safe-area guides.',
-    formats: [{ id: '9x16', label: '9:16 Reel', width: 1080, height: 1920, ratioLabel: '9:16' }],
+    description: 'Preview 9:16 Reels with exact Instagram interface overlays and safe-area guides.',
+    formats: [
+      {
+        id: '9x16',
+        label: '9:16 Reel',
+        width: 1080,
+        height: 1920,
+        ratioLabel: '9:16',
+        marginsPx: {
+          left: 65,
+          top: 270,
+          right: 65,
+          bottom: 670,
+          note: 'Top 270px header · Bottom 670px handle/captions/audio · Sides 65px · Watch lower-right icons.',
+          extraBoxes: [
+            {
+              id: 'ig-reel-right-actions',
+              label: 'Action Buttons Stack',
+              shortLabel: 'ACTIONS UI',
+              x: 880 / 1080,
+              y: 840 / 1920,
+              w: 135 / 1080,
+              h: 410 / 1920,
+              tone: 'caution',
+              labelAnchor: 'bottom-right',
+              marginNote: 'Like, Comment, Share & Repost icons sit here (right 135px column).',
+            },
+          ],
+        },
+      },
+    ],
     supportsVideo: true,
     safeZones: [
       {
         id: 'ig-reel-safe',
-        label: 'Reels Safe Content Zone',
-        x: 0.0602,
-        y: 0.1406,
-        w: 0.8796,
-        h: 0.5104,
+        label: 'Reels Safe Zone',
+        shortLabel: 'SAFE',
+        x: 65 / 1080,
+        y: 270 / 1920,
+        w: 950 / 1080,
+        h: 980 / 1920,
         tone: 'safe',
-        marginNote: 'Top 270px header · Left/Right 65px · Bottom 670px caption/audio (768px for ads).',
+        marginNote: 'Top 270px header · Bottom 670px handle/captions/audio · Left/Right 65px.',
       },
       {
         id: 'ig-reel-right-actions',
-        label: 'Right Action Buttons Stack',
-        x: 0.8148,
-        y: 0.4375,
-        w: 0.125,
-        h: 0.2135,
+        label: 'Action Buttons Stack',
+        shortLabel: 'ACTIONS UI',
+        x: 880 / 1080,
+        y: 840 / 1920,
+        w: 135 / 1080,
+        h: 410 / 1920,
         tone: 'caution',
-        marginNote: 'Avoid lower-right Like, Comment, Share & Repost icons (~135px wide).',
+        labelAnchor: 'bottom-right',
+        marginNote: 'Like, Comment, Share & Repost icons occupy lower-right ~135px column.',
       },
     ],
     safeNotes: [
-      '2026 Reels spec (1080×1920): Keep key visuals inside 950×980px (270px top, 670px bottom, 65px sides) and watch the lower-right action icons.',
+      '2026 Reels spec (1080×1920): Main safe area is 950×980px (270px top, 670px bottom, 65px sides). Keep key elements clear of the lower-right action column.',
     ],
     seoTags: ['Instagram Reels preview', 'Reels dimensions', 'Reels size', 'Reels safe zone'],
   },
@@ -255,22 +473,38 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Story 9:16',
     kind: 'vertical-video',
     description: 'Preview 9:16 Stories with progress bars, reply tray, and safe-area guides.',
-    formats: [{ id: '9x16', label: '9:16 Story', width: 1080, height: 1920, ratioLabel: '9:16' }],
+    formats: [
+      {
+        id: '9x16',
+        label: '9:16 Story',
+        width: 1080,
+        height: 1920,
+        ratioLabel: '9:16',
+        marginsPx: {
+          left: 65,
+          top: 270,
+          right: 65,
+          bottom: 270,
+          note: 'Top 270px progress & profile · Bottom 270px message reply tray · Sides 65px.',
+        },
+      },
+    ],
     supportsVideo: true,
     safeZones: [
       {
         id: 'ig-story-safe',
         label: 'Stories Safe Zone',
-        x: 0.0602,
-        y: 0.1406,
-        w: 0.8796,
-        h: 0.7188,
+        shortLabel: 'SAFE',
+        x: 65 / 1080,
+        y: 270 / 1920,
+        w: 950 / 1080,
+        h: 1380 / 1920,
         tone: 'safe',
         marginNote: 'Top 270px progress & profile · Bottom 270px message reply tray.',
       },
     ],
     safeNotes: [
-      'Leave 270px clear at the top and bottom so stickers, CTAs, and text are never blocked.',
+      'Leave 270px clear at the top and bottom (safe window 950×1380px) so stickers and text stay unblocked.',
     ],
     seoTags: ['Instagram Story preview', 'Instagram Story size', 'Story dimensions', 'Story safe area'],
   },
@@ -282,24 +516,45 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'profile-avatar',
     description: 'Preview circular profile picture, bio layout, and highlight covers.',
     formats: [
-      { id: 'dp', label: 'Profile DP (1:1)', width: 320, height: 320, ratioLabel: '1:1' },
-      { id: 'hl', label: 'Highlight Cover (9:16)', width: 1080, height: 1920, ratioLabel: '9:16' },
+      {
+        id: 'dp',
+        label: 'Profile DP (320×320)',
+        width: 320,
+        height: 320,
+        ratioLabel: '1:1',
+        marginsPx: { left: 38, top: 38, right: 39, bottom: 39, note: '12% circular crop padding.' },
+      },
+      {
+        id: 'hl',
+        label: 'Highlight Cover (1080×1920)',
+        width: 1080,
+        height: 1920,
+        ratioLabel: '9:16',
+        marginsPx: {
+          left: 130,
+          top: 550,
+          right: 130,
+          bottom: 550,
+          note: 'Centered 820×820 circle appears as your Highlight icon.',
+        },
+      },
     ],
     safeZones: [
       {
         id: 'ig-dp-circle',
         label: 'Circular DP Safe Zone',
+        shortLabel: 'CIRCLE SAFE',
         x: 0.12,
         y: 0.12,
         w: 0.76,
         h: 0.76,
         tone: 'safe',
         shape: 'circle',
-        marginNote: 'Corners are cropped into a circle in feed, stories, and profile.',
+        marginNote: 'Corners crop into a circle in feed, stories, and profile.',
       },
     ],
     safeNotes: [
-      'Highlight covers are uploaded at 1080 × 1920 but cropped to a centered 1:1 circle on your profile.',
+      'Highlight covers upload at 1080×1920 and crop to the central circle on your profile.',
     ],
     seoTags: [
       'Instagram profile preview',
@@ -316,26 +571,66 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     name: 'Cover Photo Previewer',
     shortName: 'Cover Photo',
     kind: 'banner',
-    description: 'Preview Page/Profile cover banners on Desktop (820×312) and Mobile (640×360).',
+    description: 'Preview Page cover on Desktop (820×312) & Mobile 16:9 (560×303 safe) or Group covers.',
     formats: [
-      { id: 'fb-cover-master', label: '851 × 315 Page Cover', width: 851, height: 315, ratioLabel: '2.7:1' },
-      { id: 'fb-group-cover', label: '1640 × 856 Group Cover', width: 1640, height: 856, ratioLabel: '1.91:1' },
+      {
+        id: 'fb-cover-master',
+        label: '851 × 315 Page Cover',
+        width: 851,
+        height: 315,
+        ratioLabel: '2.7:1',
+        marginsPx: {
+          left: 146,
+          top: 6,
+          right: 145,
+          bottom: 6,
+          note: 'Mobile 16:9 crop keeps centered 560×303px visible (146px clipped on each side).',
+          extraBoxes: [
+            {
+              id: 'fb-cover-dp-overlap',
+              label: 'Desktop Avatar Overlap',
+              shortLabel: 'AVATAR UI',
+              x: 24 / 851,
+              y: 235 / 315,
+              w: 176 / 851,
+              h: 80 / 315,
+              tone: 'caution',
+              labelAnchor: 'bottom-left',
+            },
+          ],
+        },
+      },
+      {
+        id: 'fb-group-cover',
+        label: '1640 × 856 Group Cover',
+        width: 1640,
+        height: 856,
+        ratioLabel: '1.91:1',
+        marginsPx: {
+          left: 0,
+          top: 78,
+          right: 0,
+          bottom: 78,
+          note: 'Top & bottom 78px clip slightly on desktop vs mobile group headers.',
+        },
+      },
     ],
     supportsDesktopMobile: true,
     safeZones: [
       {
         id: 'fb-cover-safe',
-        label: 'Desktop + Mobile Safe Center',
-        x: 0.1716,
-        y: 0.019,
-        w: 0.658,
-        h: 0.9619,
+        label: 'Mobile 16:9 + Desktop Safe',
+        shortLabel: 'SAFE 560×303',
+        x: 146 / 851,
+        y: 6 / 315,
+        w: 560 / 851,
+        h: 303 / 315,
         tone: 'safe',
-        marginNote: 'Keep text & logos inside the centered 560×303px zone so mobile\'s 16:9 crop doesn\'t clip edges.',
+        marginNote: 'Mobile 16:9 crop keeps centered 560×303px visible (146px clipped per side).',
       },
     ],
     safeNotes: [
-      '2026 FB Page Cover: Upload 851×315 (mobile 16:9 crop shows 560×303px center; desktop shows 820×312).',
+      'On 851×315 Page Covers, mobile crops 16:9 leaving a 560×303px safe center; desktop places the avatar bottom-left.',
     ],
     seoTags: [
       'Facebook cover photo preview',
@@ -351,11 +646,21 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Profile DP',
     kind: 'profile-avatar',
     description: 'Preview circular Facebook profile/page picture cropping.',
-    formats: [{ id: 'fb-dp', label: '1:1 Avatar', width: 1080, height: 1080, ratioLabel: '1:1' }],
+    formats: [
+      {
+        id: 'fb-dp',
+        label: '1080 × 1080 Avatar',
+        width: 1080,
+        height: 1080,
+        ratioLabel: '1:1',
+        marginsPx: { left: 130, top: 130, right: 129, bottom: 129, note: '12% outer circular ring.' },
+      },
+    ],
     safeZones: [
       {
         id: 'fb-dp-circle',
         label: 'Circular Crop Safe',
+        shortLabel: 'CIRCLE SAFE',
         x: 0.12,
         y: 0.12,
         w: 0.76,
@@ -376,9 +681,30 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'multi-image',
     description: 'Preview single feed images, multi-image grids, shared links, and video posts.',
     formats: [
-      { id: 'fb-link', label: '1.91:1 Link / Feed', width: 1200, height: 630, ratioLabel: '1.91:1' },
-      { id: 'fb-4x5', label: '4:5 Portrait', width: 1080, height: 1350, ratioLabel: '4:5' },
-      { id: 'fb-1x1', label: '1:1 Square', width: 1080, height: 1080, ratioLabel: '1:1' },
+      {
+        id: 'fb-link',
+        label: '1.91:1 Link / Feed',
+        width: 1200,
+        height: 630,
+        ratioLabel: '1.91:1',
+        marginsPx: { left: 72, top: 38, right: 72, bottom: 38, note: '6% border padding.' },
+      },
+      {
+        id: 'fb-4x5',
+        label: '4:5 Portrait',
+        width: 1080,
+        height: 1350,
+        ratioLabel: '4:5',
+        marginsPx: { left: 60, top: 60, right: 60, bottom: 60, note: '60px vertical feed padding.' },
+      },
+      {
+        id: 'fb-1x1',
+        label: '1:1 Square',
+        width: 1080,
+        height: 1080,
+        ratioLabel: '1:1',
+        marginsPx: { left: 60, top: 60, right: 60, bottom: 60, note: '60px square padding.' },
+      },
     ],
     supportsVideo: true,
     supportsMultiUpload: true,
@@ -386,7 +712,8 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     safeZones: [
       {
         id: 'fb-post-safe',
-        label: 'Feed Safe Margin (6%)',
+        label: 'Feed Safe Margin',
+        shortLabel: 'POST SAFE',
         x: 0.06,
         y: 0.06,
         w: 0.88,
@@ -395,7 +722,7 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
         marginNote: '6% edge safety prevents subtle mobile card rounding clips.',
       },
     ],
-    safeNotes: ['1200 × 630 is standard for shared links; 1080 × 1350 maximizes mobile feed height.'],
+    safeNotes: ['1200×630 for shared links; 1080×1350 (4:5) maximizes mobile feed height.'],
     seoTags: ['Facebook post size', 'Facebook image dimensions', 'Facebook post preview', 'Facebook video size'],
   },
   {
@@ -405,21 +732,50 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Story & Reels',
     kind: 'vertical-video',
     description: 'Preview vertical 9:16 Facebook Stories and Reels with UI safe zones.',
-    formats: [{ id: '9x16', label: '9:16 Vertical', width: 1080, height: 1920, ratioLabel: '9:16' }],
+    formats: [
+      {
+        id: '9x16',
+        label: '9:16 Vertical',
+        width: 1080,
+        height: 1920,
+        ratioLabel: '9:16',
+        marginsPx: {
+          left: 65,
+          top: 270,
+          right: 180,
+          bottom: 460,
+          note: 'Top 270px header · Right 180px actions · Left 65px · Bottom 460px caption/CTA.',
+          extraBoxes: [
+            {
+              id: 'fb-vert-actions',
+              label: 'Right Action Icons',
+              shortLabel: 'ACTIONS UI',
+              x: 900 / 1080,
+              y: 1000 / 1920,
+              w: 150 / 1080,
+              h: 440 / 1920,
+              tone: 'caution',
+              labelAnchor: 'bottom-right',
+            },
+          ],
+        },
+      },
+    ],
     supportsVideo: true,
     safeZones: [
       {
         id: 'fb-vert-safe',
         label: 'FB Vertical Safe Zone',
-        x: 0.0602,
-        y: 0.1406,
-        w: 0.7731,
-        h: 0.6198,
+        shortLabel: 'SAFE',
+        x: 65 / 1080,
+        y: 270 / 1920,
+        w: 835 / 1080,
+        h: 1190 / 1920,
         tone: 'safe',
         marginNote: 'Top 270px header · Right 180px actions · Left 65px · Bottom 460px caption/CTA.',
       },
     ],
-    safeNotes: ['Keep headlines and faces above the bottom 24% caption & reaction area.'],
+    safeNotes: ['Keep headlines and faces inside 835×1190px above the bottom 460px caption & reaction bar.'],
     seoTags: ['Facebook Story size', 'Facebook Reels size', 'Facebook vertical video preview'],
   },
 
@@ -431,32 +787,77 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Channel Banner',
     kind: 'banner',
     description: 'Preview 2560×1440 channel banners across TV, Desktop, Tablet, and Mobile.',
-    formats: [{ id: 'yt-tv', label: '2560 × 1440 TV Master', width: 2560, height: 1440, ratioLabel: '16:9' }],
+    formats: [
+      {
+        id: 'yt-tv',
+        label: '2560 × 1440 TV Master',
+        width: 2560,
+        height: 1440,
+        ratioLabel: '16:9',
+        marginsPx: {
+          left: 507,
+          top: 508,
+          right: 507,
+          bottom: 509,
+          note: 'Always-safe 1546×423 center visible on Mobile, Tablet (1855×423), Desktop (2560×423), and TV.',
+          extraBoxes: [
+            {
+              id: 'yt-desktop-band',
+              label: 'Desktop Band (2560×423)',
+              shortLabel: 'DESKTOP 2560×423',
+              x: 0,
+              y: 508 / 1440,
+              w: 1,
+              h: 423 / 1440,
+              tone: 'caution',
+              labelAnchor: 'top-left',
+              marginNote: 'Visible across full desktop viewport.',
+            },
+            {
+              id: 'yt-tablet-band',
+              label: 'Tablet Band (1855×423)',
+              shortLabel: 'TABLET 1855×423',
+              x: 352 / 2560,
+              y: 508 / 1440,
+              w: 1855 / 2560,
+              h: 423 / 1440,
+              tone: 'caution',
+              labelAnchor: 'bottom-right',
+              marginNote: 'Visible on tablets.',
+            },
+          ],
+        },
+      },
+    ],
     supportsDesktopMobile: true,
     safeZones: [
       {
-        id: 'yt-desktop-band',
-        label: 'Desktop Band (2560 × 423)',
-        x: 0,
-        y: 0.3531,
-        w: 1,
-        h: 0.2938,
-        tone: 'caution',
-        marginNote: 'Visible on wide desktop monitors.',
+        id: 'yt-safe-center',
+        label: 'Mobile & All-Device Safe (1546×423)',
+        shortLabel: 'ALL DEVICES 1546×423',
+        x: 507 / 2560,
+        y: 508 / 1440,
+        w: 1546 / 2560,
+        h: 423 / 1440,
+        tone: 'safe',
+        labelAnchor: 'center-top',
+        marginNote: 'Guaranteed visible on Mobile, Tablet, Desktop & TV.',
       },
       {
-        id: 'yt-safe-center',
-        label: 'Always-Safe Text/Logo (1546 × 423)',
-        x: 0.198,
-        y: 0.3531,
-        w: 0.6039,
-        h: 0.2938,
-        tone: 'safe',
-        marginNote: 'Guaranteed visible on Mobile, Tablet, Desktop & TV.',
+        id: 'yt-desktop-band',
+        label: 'Desktop Band (2560×423)',
+        shortLabel: 'DESKTOP 2560×423',
+        x: 0,
+        y: 508 / 1440,
+        w: 1,
+        h: 423 / 1440,
+        tone: 'caution',
+        labelAnchor: 'top-left',
+        marginNote: 'Visible on wide desktop monitors.',
       },
     ],
     safeNotes: [
-      'Upload at 2560 × 1440. Place logos and text strictly inside the centered 1546 × 423 safe box.',
+      'Upload 2560×1440 (TV). Place logos and text strictly inside the centered 1546×423px mobile/all-device safe box.',
     ],
     seoTags: [
       'YouTube banner preview',
@@ -472,11 +873,21 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Channel Avatar',
     kind: 'profile-avatar',
     description: 'Preview 800×800 channel avatar circular crop across channel header & comments.',
-    formats: [{ id: 'yt-dp', label: '800 × 800 Avatar', width: 800, height: 800, ratioLabel: '1:1' }],
+    formats: [
+      {
+        id: 'yt-dp',
+        label: '800 × 800 Avatar',
+        width: 800,
+        height: 800,
+        ratioLabel: '1:1',
+        marginsPx: { left: 96, top: 96, right: 96, bottom: 96, note: '12% outer circular ring.' },
+      },
+    ],
     safeZones: [
       {
         id: 'yt-dp-circle',
         label: 'Circular Crop Safe',
+        shortLabel: 'CIRCLE SAFE',
         x: 0.12,
         y: 0.12,
         w: 0.76,
@@ -496,21 +907,50 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Thumbnail',
     kind: 'thumbnail',
     description: 'Preview 1280×720 thumbnails in Home Grid, Watch Next sidebar, and Mobile feed.',
-    formats: [{ id: 'yt-thumb', label: '1280 × 720 (16:9)', width: 1280, height: 720, ratioLabel: '16:9' }],
+    formats: [
+      {
+        id: 'yt-thumb',
+        label: '1280 × 720 (16:9)',
+        width: 1280,
+        height: 720,
+        ratioLabel: '16:9',
+        marginsPx: {
+          left: 51,
+          top: 43,
+          right: 51,
+          bottom: 43,
+          note: '4% side / 6% vertical safe margin; keep bottom-right clear of duration pill.',
+          extraBoxes: [
+            {
+              id: 'yt-thumb-duration',
+              label: 'Duration Badge',
+              shortLabel: '12:48 UI',
+              x: 1100 / 1280,
+              y: 632 / 720,
+              w: 156 / 1280,
+              h: 64 / 720,
+              tone: 'caution',
+              labelAnchor: 'bottom-right',
+            },
+          ],
+        },
+      },
+    ],
     supportsDesktopMobile: true,
     safeZones: [
       {
         id: 'yt-thumb-safe',
         label: 'Thumbnail Safe Frame',
-        x: 0.04,
-        y: 0.06,
-        w: 0.92,
-        h: 0.88,
+        shortLabel: 'SAFE',
+        x: 51 / 1280,
+        y: 43 / 720,
+        w: 1178 / 1280,
+        h: 634 / 720,
         tone: 'safe',
         marginNote: 'Avoid placing text in the bottom-right corner where the duration pill sits.',
       },
     ],
-    safeNotes: ['Bottom-right corner (~160×64px) is covered by the video timestamp badge.'],
+    safeNotes: ['Bottom-right corner (~156×64px) is covered by the video timestamp badge.'],
     seoTags: ['YouTube thumbnail preview', 'YouTube thumbnail size', 'YouTube thumbnail checker'],
   },
   {
@@ -520,21 +960,50 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Shorts 9:16',
     kind: 'vertical-video',
     description: 'Preview vertical YouTube Shorts with right action bar and bottom metadata overlay.',
-    formats: [{ id: '9x16', label: '9:16 Shorts', width: 1080, height: 1920, ratioLabel: '9:16' }],
+    formats: [
+      {
+        id: '9x16',
+        label: '9:16 Shorts',
+        width: 1080,
+        height: 1920,
+        ratioLabel: '9:16',
+        marginsPx: {
+          left: 60,
+          top: 220,
+          right: 140,
+          bottom: 420,
+          note: 'Top 220px search/header · Right 140px actions · Left 60px · Bottom 420px title & subscribe.',
+          extraBoxes: [
+            {
+              id: 'yt-shorts-actions',
+              label: 'Shorts Action Stack',
+              shortLabel: 'ACTIONS UI',
+              x: 940 / 1080,
+              y: 960 / 1920,
+              w: 120 / 1080,
+              h: 520 / 1920,
+              tone: 'caution',
+              labelAnchor: 'bottom-right',
+            },
+          ],
+        },
+      },
+    ],
     supportsVideo: true,
     safeZones: [
       {
         id: 'yt-shorts-safe',
         label: 'Shorts Safe Content Zone',
-        x: 0.0556,
-        y: 0.1146,
-        w: 0.8148,
-        h: 0.6667,
+        shortLabel: 'SAFE',
+        x: 60 / 1080,
+        y: 220 / 1920,
+        w: 880 / 1080,
+        h: 1280 / 1920,
         tone: 'safe',
         marginNote: 'Top 220px search/header · Right 140px actions · Left 60px · Bottom 420px title, channel & audio.',
       },
     ],
-    safeNotes: ['2026 Shorts spec (1080×1920): Central 880×1280px window stays clear of top 220px header, bottom 420px UI & 140px right bar.'],
+    safeNotes: ['2026 Shorts spec (1080×1920): Central 880×1280px window clears top 220px header, bottom 420px UI & 140px right bar.'],
     seoTags: ['YouTube Shorts preview', 'YouTube Shorts dimensions', 'YouTube Shorts safe area'],
   },
 
@@ -547,23 +1016,76 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'banner',
     description: 'Preview Personal (1584×396) & Company (1128×191) banners across desktop and mobile.',
     formats: [
-      { id: 'li-personal', label: 'Personal (1584×396)', width: 1584, height: 396, ratioLabel: '4:1' },
-      { id: 'li-company', label: 'Company (1128×191)', width: 1128, height: 191, ratioLabel: '5.9:1' },
+      {
+        id: 'li-personal',
+        label: 'Personal (1584×396)',
+        width: 1584,
+        height: 396,
+        ratioLabel: '4:1',
+        marginsPx: {
+          left: 568,
+          top: 55,
+          right: 64,
+          bottom: 56,
+          note: 'Bottom-left 568×264px area overlaps circular DP on desktop & mobile.',
+          extraBoxes: [
+            {
+              id: 'li-personal-avatar-overlap',
+              label: 'Profile Avatar Overlap',
+              shortLabel: 'AVATAR UI',
+              x: 40 / 1584,
+              y: 132 / 396,
+              w: 480 / 1584,
+              h: 264 / 396,
+              tone: 'caution',
+              labelAnchor: 'bottom-left',
+            },
+          ],
+        },
+      },
+      {
+        id: 'li-company',
+        label: 'Company (1128×191)',
+        width: 1128,
+        height: 191,
+        ratioLabel: '5.9:1',
+        marginsPx: {
+          left: 180,
+          top: 24,
+          right: 56,
+          bottom: 24,
+          note: 'Bottom-left ~180px overlaps the company logo card.',
+          extraBoxes: [
+            {
+              id: 'li-company-logo-overlap',
+              label: 'Company Logo Overlap',
+              shortLabel: 'LOGO UI',
+              x: 24 / 1128,
+              y: 71 / 191,
+              w: 140 / 1128,
+              h: 120 / 191,
+              tone: 'caution',
+              labelAnchor: 'bottom-left',
+            },
+          ],
+        },
+      },
     ],
     supportsDesktopMobile: true,
     safeZones: [
       {
         id: 'li-banner-safe',
         label: 'Right-Aligned Text Safe Zone',
-        x: 0.36,
-        y: 0.14,
-        w: 0.6,
-        h: 0.72,
+        shortLabel: 'SAFE',
+        x: 568 / 1584,
+        y: 55 / 396,
+        w: 952 / 1584,
+        h: 285 / 396,
         tone: 'safe',
-        marginNote: 'Bottom-left ~568×264px is overlapped by the profile avatar on mobile & desktop.',
+        marginNote: 'Bottom-left ~568×264px overlaps the profile avatar on mobile & desktop.',
       },
     ],
-    safeNotes: ['Always place taglines and contact info on the right 65% of the LinkedIn banner.'],
+    safeNotes: ['Place taglines & CTAs on the right side so the bottom-left avatar/logo never covers them.'],
     seoTags: ['LinkedIn banner size', 'LinkedIn background photo size', 'LinkedIn company cover preview'],
   },
   {
@@ -574,13 +1096,28 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'profile-avatar',
     description: 'Preview personal circular DP (400×400) or company square-rounded logo (300×300).',
     formats: [
-      { id: 'li-dp', label: 'Personal Circle (400×400)', width: 400, height: 400, ratioLabel: '1:1' },
-      { id: 'li-logo', label: 'Company Logo (300×300)', width: 300, height: 300, ratioLabel: '1:1' },
+      {
+        id: 'li-dp',
+        label: 'Personal Circle (400×400)',
+        width: 400,
+        height: 400,
+        ratioLabel: '1:1',
+        marginsPx: { left: 40, top: 40, right: 40, bottom: 40, note: '10% circular DP ring.' },
+      },
+      {
+        id: 'li-logo',
+        label: 'Company Logo (300×300)',
+        width: 300,
+        height: 300,
+        ratioLabel: '1:1',
+        marginsPx: { left: 30, top: 30, right: 30, bottom: 30, note: '10% padding for square-rounded card.' },
+      },
     ],
     safeZones: [
       {
         id: 'li-dp-safe',
         label: 'Avatar Safe Margin',
+        shortLabel: 'SAFE',
         x: 0.1,
         y: 0.1,
         w: 0.8,
@@ -601,9 +1138,30 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'carousel',
     description: 'Preview single-image, PDF/document carousel, and video posts in the LinkedIn feed.',
     formats: [
-      { id: 'li-4x5', label: '4:5 Portrait / PDF', width: 1080, height: 1350, ratioLabel: '4:5' },
-      { id: 'li-1x1', label: '1:1 Square', width: 1080, height: 1080, ratioLabel: '1:1' },
-      { id: 'li-link', label: '1.91:1 Landscape', width: 1200, height: 627, ratioLabel: '1.91:1' },
+      {
+        id: 'li-4x5',
+        label: '4:5 Portrait / PDF',
+        width: 1080,
+        height: 1350,
+        ratioLabel: '4:5',
+        marginsPx: { left: 76, top: 108, right: 75, bottom: 135, note: 'Bottom 135px clears PDF page nav bar.' },
+      },
+      {
+        id: 'li-1x1',
+        label: '1:1 Square',
+        width: 1080,
+        height: 1080,
+        ratioLabel: '1:1',
+        marginsPx: { left: 60, top: 60, right: 60, bottom: 110, note: 'Bottom 110px clears PDF page nav bar.' },
+      },
+      {
+        id: 'li-link',
+        label: '1.91:1 Landscape',
+        width: 1200,
+        height: 627,
+        ratioLabel: '1.91:1',
+        marginsPx: { left: 60, top: 44, right: 60, bottom: 44, note: 'Link & landscape feed card margin.' },
+      },
     ],
     supportsVideo: true,
     supportsMultiUpload: true,
@@ -612,15 +1170,16 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
       {
         id: 'li-post-safe',
         label: 'Carousel / Feed Safe Zone',
-        x: 0.07,
-        y: 0.08,
-        w: 0.86,
-        h: 0.82,
+        shortLabel: 'SAFE',
+        x: 76 / 1080,
+        y: 108 / 1350,
+        w: 929 / 1080,
+        h: 1107 / 1350,
         tone: 'safe',
         marginNote: 'Bottom bar shows PDF page counter on hover.',
       },
     ],
-    safeNotes: ['4:5 (1080 × 1350) document carousels get the highest mobile feed dwell time.'],
+    safeNotes: ['4:5 (1080×1350) document carousels get maximum mobile feed height.'],
     seoTags: [
       'LinkedIn post size',
       'LinkedIn image dimensions',
@@ -637,21 +1196,50 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Header & Avatar',
     kind: 'banner',
     description: 'Preview X 1500×500 header banners and circular avatar overlap on desktop & mobile.',
-    formats: [{ id: 'x-header', label: '1500 × 500 Header', width: 1500, height: 500, ratioLabel: '3:1' }],
+    formats: [
+      {
+        id: 'x-header',
+        label: '1500 × 500 Header',
+        width: 1500,
+        height: 500,
+        ratioLabel: '3:1',
+        marginsPx: {
+          left: 120,
+          top: 70,
+          right: 120,
+          bottom: 120,
+          note: 'Bottom-left overlaps circular avatar; top/bottom 60px crop on wider/narrower viewports.',
+          extraBoxes: [
+            {
+              id: 'x-avatar-overlap',
+              label: 'Avatar Overlap',
+              shortLabel: 'AVATAR UI',
+              x: 40 / 1500,
+              y: 340 / 500,
+              w: 280 / 1500,
+              h: 160 / 500,
+              tone: 'caution',
+              labelAnchor: 'bottom-left',
+            },
+          ],
+        },
+      },
+    ],
     supportsDesktopMobile: true,
     safeZones: [
       {
         id: 'x-header-safe',
         label: 'Header Safe Area',
-        x: 0.08,
-        y: 0.14,
-        w: 0.84,
-        h: 0.62,
+        shortLabel: 'SAFE',
+        x: 120 / 1500,
+        y: 70 / 500,
+        w: 1260 / 1500,
+        h: 310 / 500,
         tone: 'safe',
-        marginNote: 'Bottom-left 22% overlaps the circular profile avatar; top/bottom edges crop on mobile.',
+        marginNote: 'Bottom-left overlaps circular avatar; top/bottom edges crop on mobile.',
       },
     ],
-    safeNotes: ['Avoid putting text in the bottom-left 300×150px zone behind the avatar.'],
+    safeNotes: ['Avoid putting text in the bottom-left 280×160px zone behind the avatar or outer 70px top edge.'],
     seoTags: ['Twitter header size', 'X banner size', 'Twitter profile picture size', 'X profile preview'],
   },
   {
@@ -662,9 +1250,30 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'multi-image',
     description: 'Preview single image, multi-image 2/3/4-grid crops, and video posts in the timeline.',
     formats: [
-      { id: 'x-16x9', label: '16:9 Wide', width: 1600, height: 900, ratioLabel: '16:9' },
-      { id: 'x-1x1', label: '1:1 Square', width: 1080, height: 1080, ratioLabel: '1:1' },
-      { id: 'x-4x5', label: '4:5 Portrait', width: 1080, height: 1350, ratioLabel: '4:5' },
+      {
+        id: 'x-16x9',
+        label: '16:9 Wide',
+        width: 1600,
+        height: 900,
+        ratioLabel: '16:9',
+        marginsPx: { left: 96, top: 72, right: 96, bottom: 72, note: 'Clean timeline framing.' },
+      },
+      {
+        id: 'x-1x1',
+        label: '1:1 Square',
+        width: 1080,
+        height: 1080,
+        ratioLabel: '1:1',
+        marginsPx: { left: 60, top: 60, right: 60, bottom: 60, note: 'Square timeline padding.' },
+      },
+      {
+        id: 'x-4x5',
+        label: '4:5 Portrait',
+        width: 1080,
+        height: 1350,
+        ratioLabel: '4:5',
+        marginsPx: { left: 60, top: 60, right: 60, bottom: 60, note: 'Portrait timeline padding.' },
+      },
     ],
     supportsVideo: true,
     supportsMultiUpload: true,
@@ -673,6 +1282,7 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
       {
         id: 'x-post-safe',
         label: 'Timeline Crop Safe Zone',
+        shortLabel: 'SAFE',
         x: 0.06,
         y: 0.08,
         w: 0.88,
@@ -681,7 +1291,7 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
         marginNote: 'Multi-image grids crop tightly on mobile.',
       },
     ],
-    safeNotes: ['16:9 (1600 × 900) displays uncropped in single-image timelines on both desktop and mobile.'],
+    safeNotes: ['16:9 (1600×900) displays uncropped in single-image timelines on both desktop and mobile.'],
     seoTags: ['Twitter image size', 'X post image size', 'Twitter post preview', 'X video dimensions'],
   },
 
@@ -693,16 +1303,45 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Video 9:16',
     kind: 'vertical-video',
     description: 'Preview vertical TikTok videos with For You header, right actions, and safe zones.',
-    formats: [{ id: '9x16', label: '9:16 TikTok', width: 1080, height: 1920, ratioLabel: '9:16' }],
+    formats: [
+      {
+        id: '9x16',
+        label: '9:16 TikTok',
+        width: 1080,
+        height: 1920,
+        ratioLabel: '9:16',
+        marginsPx: {
+          left: 60,
+          top: 200,
+          right: 120,
+          bottom: 440,
+          note: 'Top 200px tabs · Right 120px actions · Left 60px · Bottom 440px caption, sound & nav.',
+          extraBoxes: [
+            {
+              id: 'tt-actions',
+              label: 'TikTok Right Actions',
+              shortLabel: 'ACTIONS UI',
+              x: 960 / 1080,
+              y: 960 / 1920,
+              w: 105 / 1080,
+              h: 500 / 1920,
+              tone: 'caution',
+              labelAnchor: 'bottom-right',
+            },
+          ],
+        },
+      },
+    ],
     supportsVideo: true,
     safeZones: [
       {
         id: 'tt-safe',
         label: 'TikTok Safe Zone',
-        x: 0.0556,
-        y: 0.1042,
-        w: 0.8333,
-        h: 0.6667,
+        shortLabel: 'SAFE',
+        x: 60 / 1080,
+        y: 200 / 1920,
+        w: 900 / 1080,
+        h: 1280 / 1920,
         tone: 'safe',
         marginNote: 'Top 200px tabs · Right 120px actions · Left 60px · Bottom 440px caption, sound & nav.',
       },
@@ -719,11 +1358,21 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Profile Grid',
     kind: 'profile-avatar',
     description: 'Preview TikTok circular profile picture and 3-column video cover grid.',
-    formats: [{ id: 'tt-dp', label: '400 × 400 Avatar (200px min)', width: 400, height: 400, ratioLabel: '1:1' }],
+    formats: [
+      {
+        id: 'tt-dp',
+        label: '400 × 400 Avatar (200px min)',
+        width: 400,
+        height: 400,
+        ratioLabel: '1:1',
+        marginsPx: { left: 48, top: 48, right: 48, bottom: 48, note: '12% outer circular ring.' },
+      },
+    ],
     safeZones: [
       {
         id: 'tt-dp-circle',
         label: 'Circular Avatar Safe',
+        shortLabel: 'CIRCLE SAFE',
         x: 0.12,
         y: 0.12,
         w: 0.76,
@@ -746,15 +1395,37 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     kind: 'standard',
     description: 'Preview Standard (2:3), Tall (1:2.1), and Square Pins in masonry feed & detail views.',
     formats: [
-      { id: 'pin-2x3', label: '2:3 Standard Pin', width: 1000, height: 1500, ratioLabel: '2:3' },
-      { id: 'pin-tall', label: '1:2.1 Tall Pin', width: 1000, height: 2100, ratioLabel: '1:2.1' },
-      { id: 'pin-1x1', label: '1:1 Square', width: 1000, height: 1000, ratioLabel: '1:1' },
+      {
+        id: 'pin-2x3',
+        label: '2:3 Standard Pin',
+        width: 1000,
+        height: 1500,
+        ratioLabel: '2:3',
+        marginsPx: { left: 80, top: 120, right: 80, bottom: 150, note: 'Clears Save button & bottom source badge.' },
+      },
+      {
+        id: 'pin-tall',
+        label: '1:2.1 Tall Pin',
+        width: 1000,
+        height: 2100,
+        ratioLabel: '1:2.1',
+        marginsPx: { left: 80, top: 140, right: 80, bottom: 180, note: 'Avoid putting key copy in bottom 180px.' },
+      },
+      {
+        id: 'pin-1x1',
+        label: '1:1 Square',
+        width: 1000,
+        height: 1000,
+        ratioLabel: '1:1',
+        marginsPx: { left: 80, top: 90, right: 80, bottom: 100, note: 'Square Pin text margin.' },
+      },
     ],
     supportsDesktopMobile: true,
     safeZones: [
       {
         id: 'pin-safe',
         label: 'Pin Text Safe Margin',
+        shortLabel: 'PIN SAFE',
         x: 0.08,
         y: 0.08,
         w: 0.84,
@@ -763,7 +1434,7 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
         marginNote: 'Top-right shows Save button on hover; bottom corners hold source domain.',
       },
     ],
-    safeNotes: ['2:3 (1000 × 1500) never truncates in masonry grids; avoid ratios taller than 1:2.1.'],
+    safeNotes: ['2:3 (1000×1500) never truncates in masonry grids; avoid ratios taller than 1:2.1.'],
     seoTags: ['Pinterest pin size', 'Pinterest image dimensions', 'Pinterest pin preview'],
   },
   {
@@ -773,11 +1444,21 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
     shortName: 'Profile & Boards',
     kind: 'profile-avatar',
     description: 'Preview Pinterest circular profile picture and saved boards layout.',
-    formats: [{ id: 'pin-dp', label: '400 × 400 Avatar (165px min)', width: 400, height: 400, ratioLabel: '1:1' }],
+    formats: [
+      {
+        id: 'pin-dp',
+        label: '400 × 400 Avatar (165px min)',
+        width: 400,
+        height: 400,
+        ratioLabel: '1:1',
+        marginsPx: { left: 48, top: 48, right: 48, bottom: 48, note: '12% outer circular ring.' },
+      },
+    ],
     safeZones: [
       {
         id: 'pin-dp-circle',
         label: 'Circular Avatar Safe',
+        shortLabel: 'CIRCLE SAFE',
         x: 0.12,
         y: 0.12,
         w: 0.76,
@@ -787,10 +1468,55 @@ export const PLACEMENT_SPECS: readonly PlacementSpec[] = [
         marginNote: 'Keep brand mark inside center 76% circle.',
       },
     ],
-    safeNotes: ['Upload at 400 × 400+ for sharp retina rendering across profile and board headers.'],
+    safeNotes: ['Upload 400×400+ for sharp retina rendering across profile and board headers.'],
     seoTags: ['Pinterest profile picture size', 'Pinterest profile preview'],
   },
 ];
+
+export function resolveSafeZonesForFormat(
+  placement: PlacementSpec,
+  format: FormatPreset
+): ResolvedSafeZone[] {
+  const { width, height } = format;
+
+  const toResolved = (zone: SafeZoneBox): ResolvedSafeZone => {
+    const left = Math.round(zone.x * width);
+    const top = Math.round(zone.y * height);
+    const w = Math.round(zone.w * width);
+    const h = Math.round(zone.h * height);
+    return {
+      ...zone,
+      px: {
+        x: left,
+        y: top,
+        w,
+        h,
+        left,
+        top,
+        right: Math.max(0, width - (left + w)),
+        bottom: Math.max(0, height - (top + h)),
+      },
+    };
+  };
+
+  if (format.marginsPx) {
+    const primaryTemplate = placement.safeZones[0];
+    const shape = primaryTemplate?.shape ?? 'rect';
+    const primaryBox = boxFromMargins(
+      primaryTemplate?.id ?? `${placement.id}-safe`,
+      primaryTemplate?.label ?? 'Safe Zone',
+      primaryTemplate?.shortLabel ?? 'SAFE',
+      width,
+      height,
+      format.marginsPx,
+      shape
+    );
+    const extras = format.marginsPx.extraBoxes ?? [];
+    return [primaryBox, ...extras].map(toResolved);
+  }
+
+  return placement.safeZones.map(toResolved);
+}
 
 export function getPlacementsForPlatform(platform: SocialPlatformId): PlacementSpec[] {
   return PLACEMENT_SPECS.filter((p) => p.platform === platform);

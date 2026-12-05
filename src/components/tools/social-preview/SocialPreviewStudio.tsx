@@ -13,6 +13,7 @@ import {
   getPlacementById,
   getPlacementsForPlatform,
   PLATFORM_SPECS,
+  resolveSafeZonesForFormat,
   type PlacementSpec,
   type SocialPlatformId,
 } from '@/tools/social-preview-config';
@@ -67,6 +68,12 @@ export function SocialPreviewStudio() {
     () => PLATFORM_SPECS.find((p) => p.id === platform) ?? PLATFORM_SPECS[0],
     [platform]
   );
+
+  const activeResolvedZones = React.useMemo(
+    () => resolveSafeZonesForFormat(activePlacement, activeFormat),
+    [activePlacement, activeFormat]
+  );
+  const activePrimaryZone = activeResolvedZones[0];
 
   const handlePlatformChange = (nextPlatform: SocialPlatformId) => {
     setPlatform(nextPlatform);
@@ -476,12 +483,35 @@ export function SocialPreviewStudio() {
         {/* Right Live Interactive Preview Stage */}
         <div className="lg:col-span-7 lg:sticky lg:top-20">
           <div className="rounded-[22px] border border-hairline bg-paper/75 p-5 shadow-[var(--shadow-card)] sm:p-7">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold text-ink">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold text-ink">
               <span>
                 LIVE PREVIEW · {activeFormat.width} × {activeFormat.height} PX ({activeFormat.ratioLabel})
+                {activePrimaryZone ? (
+                  <span className="text-[var(--swb-mint)]">
+                    {' '}
+                    · SAFE {activePrimaryZone.px.w}×{activePrimaryZone.px.h} PX
+                  </span>
+                ) : null}
               </span>
               <span className="text-muted">DRAG MEDIA TO REPOSITION</span>
             </div>
+
+            {showSafeGuides && (
+              <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-[12px] border border-hairline bg-pure px-3 py-2 font-mono text-[10px] font-semibold text-charcoal">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Green = Safe Content Zone
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-rose-500" />
+                  Red = Trimmed / UI Covered
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  Amber = Interactive UI Zone
+                </span>
+              </div>
+            )}
 
             <PlatformPreviewStage
               placement={activePlacement}
@@ -498,12 +528,22 @@ export function SocialPreviewStudio() {
               mediaRef={mediaElementRef}
             />
 
-            {activePlacement.safeNotes.length > 0 && (
+            {(activePrimaryZone?.marginNote || activePlacement.safeNotes.length > 0) && (
               <div className="mt-5 rounded-[14px] border border-hairline bg-pure px-4 py-3 text-xs leading-relaxed text-charcoal">
-                <strong className="font-mono text-[10px] font-bold text-brand-deep uppercase">
-                  Safe-Area Tip:{' '}
-                </strong>
-                {activePlacement.safeNotes[0]}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="font-mono text-[10px] font-bold text-brand-deep uppercase">
+                    Safe-Area Rule · {activeFormat.label}
+                  </strong>
+                  {activePrimaryZone && (
+                    <span className="font-mono text-[10px] font-bold text-[var(--swb-mint)]">
+                      T {activePrimaryZone.px.top}px · R {activePrimaryZone.px.right}px · B{' '}
+                      {activePrimaryZone.px.bottom}px · L {activePrimaryZone.px.left}px
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1">
+                  {activePrimaryZone?.marginNote ?? activePlacement.safeNotes[0]}
+                </p>
               </div>
             )}
           </div>
@@ -521,8 +561,8 @@ export function SocialPreviewStudio() {
               Safe-Zone Dimensions &amp; Transparent Overlay Downloads
             </h2>
             <p className="mt-0.5 text-xs text-charcoal">
-              Download any transparent PNG guide below and drop it onto your Figma, Canva,
-              Photoshop, or CapCut timeline to align text and faces perfectly.
+              Exact pixel breakdown for {activePlatformSpec.name}. Switching the active format above
+              updates its row live; download any transparent PNG guide for Figma, Canva, or CapCut.
             </p>
           </div>
         </div>
@@ -534,24 +574,47 @@ export function SocialPreviewStudio() {
                 <th className="py-3 pr-4">Placement</th>
                 <th className="py-3 pr-4">Canvas Size</th>
                 <th className="py-3 pr-4">Safe Zone</th>
+                <th className="py-3 pr-4">Margins (T / R / B / L)</th>
                 <th className="py-3 pr-4">Margin / UI Rule</th>
                 <th className="py-3 text-right">Transparent PNG</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline-light">
               {platformPlacements.map((pl) => {
-                const fmt = pl.formats[0];
-                const primaryZone = pl.safeZones[0];
-                const safeW = primaryZone ? Math.round(primaryZone.w * fmt.width) : fmt.width;
-                const safeH = primaryZone ? Math.round(primaryZone.h * fmt.height) : fmt.height;
+                const isActive = pl.id === activePlacement.id;
+                const fmt = isActive ? activeFormat : pl.formats[0];
+                const resolved = resolveSafeZonesForFormat(pl, fmt);
+                const primaryZone = resolved[0];
+                const safeW = primaryZone ? primaryZone.px.w : fmt.width;
+                const safeH = primaryZone ? primaryZone.px.h : fmt.height;
                 return (
-                  <tr key={pl.id} className="hover:bg-alabaster/70">
-                    <td className="py-3.5 pr-4 font-sans font-bold text-ink">{pl.name}</td>
+                  <tr
+                    key={pl.id}
+                    className={cn(
+                      'hover:bg-alabaster/70',
+                      isActive && 'bg-lilac/35'
+                    )}
+                  >
+                    <td className="py-3.5 pr-4 font-sans font-bold text-ink">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span>{pl.name}</span>
+                        {isActive && (
+                          <span className="rounded-full bg-brand-deep px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.06em] text-pure uppercase">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                    </td>
                     <td className="py-3.5 pr-4 font-mono text-charcoal">
                       {fmt.width} × {fmt.height} ({fmt.ratioLabel})
                     </td>
                     <td className="py-3.5 pr-4 font-mono font-bold text-[var(--swb-mint)]">
                       {safeW} × {safeH}px
+                    </td>
+                    <td className="py-3.5 pr-4 font-mono text-[11px] whitespace-nowrap text-charcoal">
+                      {primaryZone
+                        ? `${primaryZone.px.top} / ${primaryZone.px.right} / ${primaryZone.px.bottom} / ${primaryZone.px.left}`
+                        : '0 / 0 / 0 / 0'}
                     </td>
                     <td className="max-w-xs py-3.5 pr-4 text-charcoal">
                       {primaryZone?.marginNote ?? pl.safeNotes[0]}
