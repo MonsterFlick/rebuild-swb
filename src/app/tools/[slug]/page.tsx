@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ShieldCheckIcon, StudioIconByKey } from '@/components/icons';
+import { ArrowRightIcon, ShieldCheckIcon, StudioIconByKey } from '@/components/icons';
 import { StudioAccordion } from '@/components/studio/StudioAccordion';
+import { MagneticButton } from '@/components/studio/StudioButton';
 import { BentoCard } from '@/components/studio/Surfaces';
 import { QrMakerTool } from '@/components/tools/qr-maker/QrMakerTool';
 import { JsonFormatterTool } from '@/components/tools/json-formatter/JsonFormatterTool';
+import { SocialPreviewStudio } from '@/components/tools/social-preview/SocialPreviewStudio';
 import { getToolBySlug, TOOLS_REGISTRY } from '@/tools/registry';
 import { publicEnv } from '@/env';
 
@@ -55,13 +57,13 @@ export default async function ToolDetailPage({
   };
 
   return (
-    <section className="py-12 lg:py-16">
+    <section className="pt-20 pb-24 lg:pt-24 lg:pb-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <nav className="font-mono text-xs text-muted">
@@ -83,11 +85,16 @@ export default async function ToolDetailPage({
           </div>
         </div>
 
-        {/* Elevated Studio Workspace Card */}
-        <div className="rounded-[24px] border border-hairline bg-pure p-5 shadow-[var(--shadow-card)] sm:p-8">
-          {tool.slug === 'qr-maker' && <QrMakerTool />}
-          {tool.slug === 'json-formatter' && <JsonFormatterTool />}
-        </div>
+        {/* Studio Workspace */}
+        {tool.slug === 'qr-maker' ? (
+          <QrMakerTool />
+        ) : tool.slug === 'social-preview' ? (
+          <SocialPreviewStudio />
+        ) : (
+          <div className="rounded-[24px] border border-hairline bg-pure p-5 shadow-[var(--shadow-card)] sm:p-8">
+            {tool.slug === 'json-formatter' && <JsonFormatterTool />}
+          </div>
+        )}
 
         {/* Below-the-Fold 3-Step Usage Strip */}
         <div className="mt-16 grid gap-4 sm:grid-cols-3">
@@ -147,6 +154,24 @@ export default async function ToolDetailPage({
             </div>
           </div>
         )}
+        {/* Studio Conversion Strip for Tool Visitors */}
+        <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-[22px] border border-hairline bg-paper p-7 sm:flex-row sm:items-center">
+          <div>
+            <span className="font-mono text-[11px] font-bold tracking-[0.12em] text-brand-deep uppercase">
+              CUSTOM SOFTWARE STUDIO
+            </span>
+            <h2 className="mt-1 font-sans text-xl font-extrabold tracking-[-0.02em] text-ink">
+              Need a custom web tool or internal software built?
+            </h2>
+            <p className="mt-1 text-sm text-charcoal">
+              We build fast, tailored web apps, business systems, and automations directly for teams.
+            </p>
+          </div>
+          <MagneticButton href={`/inquiry?ref=${encodeURIComponent(tool.slug)}`} variant="ink" size="sm">
+            Start a Project
+            <ArrowRightIcon size={14} />
+          </MagneticButton>
+        </div>
       </div>
     </section>
   );

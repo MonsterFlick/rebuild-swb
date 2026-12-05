@@ -16,15 +16,34 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
   {
     slug: 'qr-maker',
     name: 'QR Code Maker',
-    shortDescription: 'Generate custom PNG & SVG QR codes for URLs, Wi-Fi, and vCards.',
+    shortDescription:
+      'Create custom QR codes with templates, logos, icons, emojis, frames, and downloadable PNG/SVG cards.',
     category: 'Generators',
-    keywords: ['qr code', 'wifi qr', 'vcard qr', 'svg qr generator', 'png qr', 'logo qr'],
+    keywords: [
+      'QR code generator',
+      'QR code maker',
+      'custom QR code',
+      'QR code with logo',
+      'branded QR code',
+      'QR code templates',
+      'google review qr',
+      'location qr code',
+    ],
     badge: 'Popular',
     iconKey: 'qr-code',
     steps: [
-      { title: 'Choose Mode', detail: 'Pick URL/Text, Wi-Fi network, vCard contact, or Email/SMS.' },
-      { title: 'Style & Verify', detail: 'Tune brand colors, size, quiet zone, ECC, or optional logo.' },
-      { title: 'Export Instantly', detail: 'Copy PNG to clipboard or download crisp PNG and vector SVG.' },
+      {
+        title: 'Pick a Card Template',
+        detail: 'Start with Google Review, Location, Guest Wi-Fi, Business Card, or Apple Minimal.',
+      },
+      {
+        title: 'Add Icon, Emoji or Logo',
+        detail: 'Customize dot patterns, corner eyes, gradients, and center badges with auto ECC H.',
+      },
+      {
+        title: 'Export Print-Ready Cards',
+        detail: 'Copy to clipboard or download high-resolution PNG and crisp vector SVG cards.',
+      },
     ],
     faq: [
       {
@@ -62,6 +81,57 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
       {
         q: 'Does key sorting modify nested arrays?',
         a: 'No. Recursive key sorting orders object keys alphabetically while preserving exact array element order.',
+      },
+    ],
+  },
+  {
+    slug: 'social-preview',
+    name: 'Social Media Preview & Safe Area Studio',
+    shortDescription:
+      'Preview Instagram, Facebook, YouTube, LinkedIn, X, TikTok & Pinterest posts with safe-area overlays and transparent PNG guides.',
+    category: 'Media',
+    keywords: [
+      'Instagram grid planner',
+      'Instagram post preview',
+      'Reels safe zone',
+      'YouTube banner preview',
+      'YouTube thumbnail preview',
+      'YouTube Shorts safe area',
+      'Facebook cover photo preview',
+      'LinkedIn banner size',
+      'Twitter header size',
+      'TikTok safe zone',
+      'Pinterest pin preview',
+      'safe area PNG template',
+    ],
+    badge: 'New',
+    iconKey: 'smartphone',
+    steps: [
+      {
+        title: 'Pick Platform & Placement',
+        detail: 'Select Instagram, Facebook, YouTube, LinkedIn, X, TikTok, or Pinterest and your exact placement.',
+      },
+      {
+        title: 'Upload & Check Safe Zones',
+        detail: 'Drop images or videos, adjust crop/zoom/pan, toggle platform UI chrome, and inspect desktop/mobile crops.',
+      },
+      {
+        title: 'Export Creative or Transparent Guide',
+        detail: 'Download your cropped creative PNG or export a 100% transparent Safe-Area PNG template for Figma, Canva, or CapCut.',
+      },
+    ],
+    faq: [
+      {
+        q: 'What is the Transparent Safe-Area Guide PNG for?',
+        a: 'It exports a 100% transparent PNG at exact platform pixel dimensions with dashed safe-zone boundaries and UI margin labels so you can layer it directly over your design in Figma, Canva, Photoshop, or CapCut.',
+      },
+      {
+        q: 'Are my uploaded photos or videos sent to a server?',
+        a: 'No. All image cropping, video previews, safe-area overlays, and PNG exports run 100% locally inside your browser.',
+      },
+      {
+        q: 'Can I preview Instagram Carousels and the 3-column Grid Planner?',
+        a: 'Yes. Both the Instagram Grid Planner and Carousel Previewer support multi-file uploads directly in the browser.',
       },
     ],
   },

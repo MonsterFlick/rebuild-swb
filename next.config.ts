@@ -29,11 +29,13 @@ const withMDX = createMDX({
 
 const nextConfig: NextConfig = {
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
+  poweredByHeader: false,
+  compress: true,
   images: {
     unoptimized: true,
   },
   experimental: {
-    optimizePackageImports: ['@base-ui/react', 'motion'],
+    optimizePackageImports: ['@base-ui/react', 'motion', 'lucide-react'],
   },
 };
 

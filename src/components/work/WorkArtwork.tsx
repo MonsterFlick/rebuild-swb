@@ -1,9 +1,76 @@
+'use client';
+
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 interface WorkArtworkProps {
   variant: string;
   className?: string;
+}
+
+function LazyWorkVideo({
+  src,
+  poster,
+  className,
+}: {
+  src: string;
+  poster: string;
+  className?: string;
+}) {
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const [shouldLoad, setShouldLoad] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldLoad(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          videoRef.current?.play().catch(() => {});
+        } else {
+          videoRef.current?.pause();
+        }
+      },
+      { rootMargin: '200px 0px', threshold: 0.05 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className={cn('relative h-full w-full overflow-hidden', className)}>
+      {shouldLoad ? (
+        <video
+          ref={videoRef}
+          src={src}
+          poster={poster}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="none"
+          className="h-full w-full object-cover object-top"
+        />
+      ) : (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={poster}
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover object-top"
+        />
+      )}
+    </div>
+  );
 }
 
 /**
@@ -13,35 +80,21 @@ interface WorkArtworkProps {
 export function WorkArtwork({ variant, className }: WorkArtworkProps) {
   if (variant === 'fertisure') {
     return (
-      <div className={cn('relative h-full w-full overflow-hidden bg-alabaster', className)}>
-        <video
-          src="/media/work/fertisure-scroll.mp4"
-          poster="/media/work/fertisure-poster.png"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          className="h-full w-full object-cover object-top"
-        />
-      </div>
+      <LazyWorkVideo
+        src="/media/work/fertisure-scroll.mp4"
+        poster="/media/work/fertisure-poster.png"
+        className={cn('bg-alabaster', className)}
+      />
     );
   }
 
   if (variant === 'alphatech-nutrition') {
     return (
-      <div className={cn('relative h-full w-full overflow-hidden bg-ink', className)}>
-        <video
-          src="/media/work/alphatech-nutrition-scroll.mp4"
-          poster="/media/work/alphatech-nutrition-poster.png"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          className="h-full w-full object-cover object-top"
-        />
-      </div>
+      <LazyWorkVideo
+        src="/media/work/alphatech-nutrition-scroll.mp4"
+        poster="/media/work/alphatech-nutrition-poster.png"
+        className={cn('bg-ink', className)}
+      />
     );
   }
 

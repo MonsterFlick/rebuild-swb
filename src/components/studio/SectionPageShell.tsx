@@ -26,19 +26,94 @@ interface SectionNode {
   tagline: string;
 }
 
-const SECTION_FLOW: readonly SectionNode[] = [
-  { path: '/work', index: '01', label: 'Work', tagline: 'Shipped websites & live builds' },
-  { path: '/store', index: '02', label: 'Store', tagline: 'Desktop software, APKs & playbooks' },
-  { path: '/tools', index: '03', label: 'Tools', tagline: 'Free 100% local browser utilities' },
-  { path: '/blogs', index: '04', label: 'Guides', tagline: 'Engineering notes & blueprints' },
-  { path: '/inquiry', index: '05', label: 'Inquiry', tagline: 'Start a custom project directly' },
-];
+const INTENT_ROUTES: Record<
+  string,
+  { prev: SectionNode; next: SectionNode }
+> = {
+  '/work': {
+    prev: { path: '/', index: '00', label: 'Home', tagline: 'Return to SoWeBuild overview' },
+    next: {
+      path: '/inquiry',
+      index: 'CTA',
+      label: 'Start a Project',
+      tagline: 'Want something similar built? Talk directly to engineering.',
+    },
+  },
+  '/store': {
+    prev: {
+      path: '/account',
+      index: 'LIB',
+      label: 'My Library',
+      tagline: 'Download your claimed releases & orders',
+    },
+    next: {
+      path: '/inquiry',
+      index: 'CTA',
+      label: 'Custom Software',
+      tagline: 'Need customisation or an enterprise build? Send a brief.',
+    },
+  },
+  '/tools': {
+    prev: {
+      path: '/blogs',
+      index: '04',
+      label: 'Guides',
+      tagline: 'Read architecture notes behind our tools',
+    },
+    next: {
+      path: '/inquiry',
+      index: 'CTA',
+      label: 'Build a Custom Tool',
+      tagline: 'Need an internal web tool or automation? Start a project.',
+    },
+  },
+  '/blogs': {
+    prev: {
+      path: '/tools',
+      index: '03',
+      label: 'Free Tools',
+      tagline: 'Instant local browser utilities',
+    },
+    next: {
+      path: '/inquiry',
+      index: 'CTA',
+      label: 'Work With Us',
+      tagline: 'Need help shipping this in production? Send a brief.',
+    },
+  },
+  '/inquiry': {
+    prev: { path: '/', index: '00', label: 'Home', tagline: 'Return to SoWeBuild overview' },
+    next: {
+      path: '/work',
+      index: '01',
+      label: 'Selected Work',
+      tagline: 'Inspect shipped websites & production software',
+    },
+  },
+  '/account': {
+    prev: {
+      path: '/store',
+      index: '02',
+      label: 'Store',
+      tagline: 'Browse desktop apps, Android apps & playbooks',
+    },
+    next: {
+      path: '/inquiry',
+      index: 'CTA',
+      label: 'Request Custom Build',
+      tagline: 'Need bespoke features or team onboarding?',
+    },
+  },
+};
 
-const HOME_NODE: SectionNode = {
-  path: '/',
-  index: '00',
-  label: 'Home',
-  tagline: 'Return to SoWeBuild & GlyphRing',
+const DEFAULT_INTENT = {
+  prev: { path: '/', index: '00', label: 'Home', tagline: 'Return to SoWeBuild overview' },
+  next: {
+    path: '/inquiry',
+    index: 'CTA',
+    label: 'Start a Project',
+    tagline: 'Talk directly to engineering within 24 hours',
+  },
 };
 
 export function SectionPageShell({
@@ -52,39 +127,34 @@ export function SectionPageShell({
   const pathname = usePathname();
 
   const { prevSection, nextSection } = React.useMemo(() => {
-    const idx = SECTION_FLOW.findIndex((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
-    if (idx === -1) {
-      return {
-        prevSection: SECTION_FLOW[1],
-        nextSection: SECTION_FLOW[0],
-      };
-    }
-    const prev = idx === 0 ? HOME_NODE : SECTION_FLOW[idx - 1];
-    const next = idx === SECTION_FLOW.length - 1 ? HOME_NODE : SECTION_FLOW[idx + 1];
-    return { prevSection: prev, nextSection: next };
+    const matchedKey = Object.keys(INTENT_ROUTES).find(
+      (key) => pathname === key || pathname.startsWith(`${key}/`)
+    );
+    const pair = matchedKey ? INTENT_ROUTES[matchedKey] : DEFAULT_INTENT;
+    return { prevSection: pair.prev, nextSection: pair.next };
   }, [pathname]);
 
   return (
-    <section className="min-h-[100dvh] bg-alabaster pt-14 pb-32 lg:pt-20">
+        <section className="min-h-[100dvh] bg-alabaster pt-20 pb-32 lg:pt-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="mx-auto mb-12 flex max-w-4xl flex-col items-center text-center lg:mb-16">
+        <div className="mx-auto mb-10 flex max-w-4xl flex-col items-center text-center lg:mb-14">
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.06, ease: EASE_OUT }}
+            transition={{ duration: 0.35, delay: 0.04, ease: EASE_OUT }}
           >
             <EyebrowPill pulse={pulse}>{eyebrow}</EyebrowPill>
           </motion.div>
 
-          <div className="mt-6 w-full">
+          <div className="mt-5 w-full">
             <HeroTitleAnimation brandWords={brandWords} highlightWords={highlightWords} />
           </div>
 
           {description && (
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.95, ease: EASE_OUT }}
+              transition={{ duration: 0.4, delay: 0.2, ease: EASE_OUT }}
               className="mt-4 max-w-2xl text-base leading-relaxed text-charcoal sm:text-lg"
             >
               {description}
@@ -93,9 +163,9 @@ export function SectionPageShell({
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 26 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 1.35, ease: EASE_OUT }}
+          transition={{ duration: 0.4, delay: 0.14, ease: EASE_OUT }}
         >
           {children}
         </motion.div>

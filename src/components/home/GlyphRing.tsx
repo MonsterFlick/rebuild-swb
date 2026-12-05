@@ -183,6 +183,8 @@ export interface GlyphRingProps {
   beam?: number;
   /** Radial band highlight width in rings. */
   band?: number;
+  /** Pause animation loop when covered or off-stage (0% idle CPU/GPU). */
+  active?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -192,12 +194,22 @@ export function GlyphRing({
   speed = 1,
   beam = 0.2,
   band = 2.4,
+  active = true,
   className,
   style,
 }: GlyphRingProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const activeRef = useRef<boolean>(active);
+  const wakeRenderRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (active) {
+      wakeRenderRef.current?.();
+    }
+  }, [active]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -211,6 +223,8 @@ export function GlyphRing({
     let reducedMotion = motionQuery.matches;
     let disposed = false;
     let frameId = 0;
+    let isIntersecting = true;
+    let isTabVisible = typeof document !== 'undefined' ? !document.hidden : true;
 
     let width = 1;
     let height = 1;
@@ -465,9 +479,39 @@ export function GlyphRing({
     resize();
 
     let lastT = performance.now();
+    const shouldRun = () =>
+      !disposed && activeRef.current && isIntersecting && isTabVisible;
+
+    const wakeRender = () => {
+      if (frameId === 0 && shouldRun()) {
+        lastT = performance.now();
+        frameId = requestAnimationFrame(render);
+      }
+    };
+    wakeRenderRef.current = wakeRender;
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              isIntersecting = entries[0]?.isIntersecting ?? true;
+              if (isIntersecting) wakeRender();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    io?.observe(container);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) wakeRender();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     const render = () => {
+      frameId = 0;
+      if (!shouldRun() || !atlas) return;
       frameId = requestAnimationFrame(render);
-      if (disposed || !atlas) return;
 
       const now = performance.now();
       let dt = (now - lastT) / 1000;
@@ -706,11 +750,14 @@ export function GlyphRing({
       ctx.globalAlpha = 1;
     };
 
-    render();
+    wakeRender();
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(frameId);
+      wakeRenderRef.current = null;
+      if (frameId) cancelAnimationFrame(frameId);
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerleave', onPointerLeave);

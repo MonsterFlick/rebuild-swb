@@ -145,28 +145,37 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
         scrollTl.to(
           introCenterRef.current,
           {
-            y: -64,
-            scale: 1.07,
-            opacity: 0,
-            ease: 'power2.inOut',
+            y: 0,
+            scale: 5.8,
+            transformOrigin: '50% 48%',
+            ease: 'power2.in',
             duration: 0.3,
           },
           0.02
         );
+        scrollTl.to(
+          introCenterRef.current,
+          {
+            opacity: 0,
+            ease: 'power1.in',
+            duration: 0.16,
+          },
+          0.16
+        );
       }
 
       if (ringLayerRef.current) {
-        // Phase 1: bloom GlyphRing into full focus
+        // Phase 1: bloom GlyphRing out from behind the zooming hero text
         scrollTl.fromTo(
           ringLayerRef.current,
-          { opacity: 0.14, scale: 1.05 },
+          { opacity: 0.14, scale: 0.88 },
           {
             opacity: 1,
             scale: 1,
             ease: 'power2.out',
             duration: 0.3,
           },
-          0.05
+          0.04
         );
 
         // Phase 3: zoom deep into the center of the concentric rings
@@ -196,23 +205,19 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
         );
       }
 
-      // Next section is ALREADY inside the center of the zoom and expands outward from 50% 50vh!
+      // Next section cross-fades in cleanly at full scale (zero floating box effect)
       if (nextSectionRef.current) {
         scrollTl.fromTo(
           nextSectionRef.current,
           {
-            scale: 0.22,
             opacity: 0,
-            clipPath: 'circle(0% at 50% 50vh)',
           },
           {
-            scale: 1,
             opacity: 1,
-            clipPath: 'circle(135% at 50% 50vh)',
-            ease: 'power2.inOut',
-            duration: 0.42,
+            ease: 'power2.out',
+            duration: 0.34,
           },
-          0.58
+          0.66
         );
       }
     },
@@ -233,18 +238,14 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
         style={{ transform: 'scaleX(0)' }}
       />
 
-      {/* Next section lives ALREADY inside the center of the zoom and expands outward to 100% */}
+      {/* Next section cross-fades cleanly at 100% scale */}
       {children && (
         <div
           ref={nextSectionRef}
-          className={`relative w-full origin-[50%_50vh] will-change-transform ${
+          className={`relative w-full ${
             phase === 'next' ? 'pointer-events-auto z-30' : 'pointer-events-none z-10'
           }`}
-          style={{
-            opacity: 0,
-            transform: 'scale(0.22)',
-            clipPath: 'circle(0% at 50% 50vh)',
-          }}
+          style={{ opacity: 0 }}
         >
           {children}
         </div>
@@ -263,9 +264,9 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
           className={`absolute inset-0 h-full w-full origin-center will-change-transform ${
             phase === 'ring' ? 'pointer-events-auto z-20' : 'pointer-events-none z-10'
           }`}
-          style={{ opacity: 0.14, transform: 'scale(1.05)' }}
+          style={{ opacity: 0.14, transform: 'scale(0.88)' }}
         >
-          <GlyphRing />
+          <GlyphRing active={phase !== 'next'} />
         </div>
 
         {/* Subtle Top-Right Hint when GlyphRing is active */}
@@ -282,7 +283,7 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
         {/* Intro Layer */}
         <div
           ref={introLayerRef}
-          className={`relative flex h-full w-full flex-col justify-between px-6 pt-8 pb-24 sm:px-10 sm:pt-10 ${
+          className={`relative flex h-full w-full flex-col justify-between px-6 pt-20 pb-24 sm:px-10 sm:pt-24 ${
             phase === 'intro' ? 'pointer-events-auto z-20' : 'pointer-events-none z-10'
           }`}
         >

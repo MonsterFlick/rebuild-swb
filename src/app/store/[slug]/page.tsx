@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { and, eq } from 'drizzle-orm';
 import { ProductDetailClient } from '@/components/store/ProductDetailClient';
 import { StudioAccordion } from '@/components/studio/StudioAccordion';
-import { CheckIcon } from '@/components/icons';
+import { MagneticButton } from '@/components/studio/StudioButton';
+import { ArrowRightIcon, CheckIcon } from '@/components/icons';
 import { getStoreProductBySlug, STORE_PRODUCTS } from '@/content/store/products';
 import { loadStoreNoteMdx } from '@/lib/content';
 import { getAuthenticatedUser } from '@/lib/supabase/server';
@@ -119,6 +120,28 @@ export default async function StoreProductDetailPage({
             />
           </div>
         )}
+        {/* Custom Setup / Enterprise Strip */}
+        <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-[22px] border border-hairline bg-paper p-7 sm:flex-row sm:items-center">
+          <div>
+            <span className="font-mono text-[11px] font-bold tracking-[0.12em] text-brand-deep uppercase">
+              CUSTOM DEPLOYMENT
+            </span>
+            <h2 className="mt-1 font-sans text-xl font-extrabold tracking-[-0.02em] text-ink">
+              Need custom setup, branding, or enterprise licensing?
+            </h2>
+            <p className="mt-1 text-sm text-charcoal">
+              Talk directly to engineering for tailored workflows or multi-seat rollout.
+            </p>
+          </div>
+          <MagneticButton
+            href={`/inquiry?ref=${encodeURIComponent(product.slug)}`}
+            variant="ink"
+            size="sm"
+          >
+            Request Custom Setup
+            <ArrowRightIcon size={14} />
+          </MagneticButton>
+        </div>
       </div>
     </section>
   );

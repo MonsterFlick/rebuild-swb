@@ -1,0 +1,293 @@
+export type QrTemplateId =
+  | 'apple-minimal'
+  | 'google-review'
+  | 'location'
+  | 'wifi-guest'
+  | 'contact-card'
+  | 'dark-studio'
+  | 'plain';
+
+export type QrModuleShape = 'square' | 'rounded' | 'dots' | 'diamond' | 'classy' | 'bars';
+export type QrEyeShape = 'square' | 'rounded' | 'circle' | 'leaf' | 'dot-square';
+export type QrBadgeType = 'none' | 'icon' | 'emoji' | 'image';
+
+export type QrBadgeIconId =
+  | 'star'
+  | 'map-pin'
+  | 'wifi'
+  | 'store'
+  | 'coffee'
+  | 'message'
+  | 'globe'
+  | 'sowebuild';
+
+export interface QrBadgeIconDef {
+  id: QrBadgeIconId;
+  label: string;
+  /** 24x24 viewBox SVG path strings */
+  paths: string[];
+  fillRule?: 'evenodd' | 'nonzero';
+}
+
+export const QR_BADGE_ICONS: readonly QrBadgeIconDef[] = [
+  {
+    id: 'star',
+    label: 'Star',
+    paths: [
+      'M12 2.5l2.9 5.88 6.5.94-4.7 4.58 1.1 6.46L12 17.3l-5.8 3.06 1.1-6.46-4.7-4.58 6.5-.94L12 2.5z',
+    ],
+  },
+  {
+    id: 'map-pin',
+    label: 'Pin',
+    paths: [
+      'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z',
+    ],
+    fillRule: 'evenodd',
+  },
+  {
+    id: 'wifi',
+    label: 'Wi-Fi',
+    paths: [
+      'M12 18.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5z',
+      'M8.1 15.6a5.5 5.5 0 0 1 7.8 0l-1.5 1.5a3.4 3.4 0 0 0-4.8 0l-1.5-1.5z',
+      'M4.9 12.4a10 10 0 0 1 14.2 0l-1.5 1.5a7.9 7.9 0 0 0-11.2 0l-1.5-1.5z',
+      'M1.7 9.2a14.5 14.5 0 0 1 20.6 0l-1.5 1.5a12.4 12.4 0 0 0-17.6 0L1.7 9.2z',
+    ],
+  },
+  {
+    id: 'store',
+    label: 'Store',
+    paths: [
+      'M4 4h16l1.5 5.5A3 3 0 0 1 18.6 13c-.9 0-1.7-.4-2.3-1.1a3 3 0 0 1-4.6 0 3 3 0 0 1-4.6 0A3 3 0 0 1 5.4 13a3 3 0 0 1-2.9-3.5L4 4z',
+      'M5 14v6h14v-6h-2v4H7v-4H5z',
+    ],
+  },
+  {
+    id: 'coffee',
+    label: 'Cafe',
+    paths: [
+      'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8zm12 2h2a2.5 2.5 0 0 1 0 5h-2v-5z',
+      'M3 20.5h14v1.5H3v-1.5z',
+    ],
+  },
+  {
+    id: 'message',
+    label: 'Chat',
+    paths: [
+      'M12 3C6.48 3 2 6.92 2 11.75c0 2.68 1.38 5.08 3.55 6.69L4.2 21.5l3.78-1.42c1.25.43 2.61.67 4.02.67 5.52 0 10-3.92 10-8.75S17.52 3 12 3z',
+    ],
+  },
+  {
+    id: 'globe',
+    label: 'Web',
+    paths: [
+      'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm7.4 6h-3.1a14.4 14.4 0 0 0-1.6-3.7A8.03 8.03 0 0 1 19.4 8zM12 4.1c.9 1.2 1.6 2.5 2 3.9h-4c.4-1.4 1.1-2.7 2-3.9zM4.2 14a8.2 8.2 0 0 1 0-4h3.5a15.8 15.8 0 0 0 0 4H4.2zm.4 2h3.1c.4 1.3 1 2.6 1.6 3.7A8.03 8.03 0 0 1 4.6 16zm3.1-8H4.6a8.03 8.03 0 0 1 4.7-3.7c-.6 1.1-1.2 2.4-1.6 3.7zm4.3 11.9c-.9-1.2-1.6-2.5-2-3.9h4c-.4 1.4-1.1 2.7-2 3.9zm2.4-5.9H9.6a13.7 13.7 0 0 1 0-4h4.8a13.7 13.7 0 0 1 0 4zm.3 5.7c.6-1.1 1.2-2.4 1.6-3.7h3.1a8.03 8.03 0 0 1-4.7 3.7zm1.6-5.7a15.8 15.8 0 0 0 0-4h3.5a8.2 8.2 0 0 1 0 4h-3.5z',
+    ],
+  },
+  {
+    id: 'sowebuild',
+    label: 'SWB',
+    paths: [
+      'M12 2.5L20.5 7.25v9.5L12 21.5l-8.5-4.75v-9.5L12 2.5zm0 3.2L6.5 8.8v6.4L12 18.3l5.5-3.1V8.8L12 5.7z',
+    ],
+    fillRule: 'evenodd',
+  },
+];
+
+export const QR_EMOJI_PRESETS = ['⭐', '📍', '☕', '📶', '🚀', '💜', '🛍️', '🔗'] as const;
+
+export interface QrPalettePreset {
+  name: string;
+  fg: string;
+  fgEnd?: string;
+  bg: string;
+}
+
+export const QR_PALETTES: readonly QrPalettePreset[] = [
+  { name: 'Classic Ink', fg: '#140E24', bg: '#FFFFFF' },
+  { name: 'Royal Violet', fg: '#7C3AED', fgEnd: '#4C1D95', bg: '#FFFFFF' },
+  { name: 'Electric Pink', fg: '#9333EA', fgEnd: '#EC4899', bg: '#FFFFFF' },
+  { name: 'Google Blue', fg: '#1A73E8', fgEnd: '#174EA6', bg: '#FFFFFF' },
+  { name: 'Ocean Teal', fg: '#0284C7', fgEnd: '#0D9488', bg: '#FFFFFF' },
+  { name: 'Emerald Mint', fg: '#059669', fgEnd: '#065F46', bg: '#FFFFFF' },
+  { name: 'Sunset Amber', fg: '#EA580C', fgEnd: '#D97706', bg: '#FFFFFF' },
+  { name: 'Crimson Rose', fg: '#E11D48', fgEnd: '#9F1239', bg: '#FFFFFF' },
+  { name: 'Midnight Slate', fg: '#0F172A', fgEnd: '#334155', bg: '#FFFFFF' },
+  { name: 'Deep Aubergine', fg: '#FAF8F5', fgEnd: '#CEB5FD', bg: '#140E24' },
+  { name: 'Cyber Sky', fg: '#38BDF8', fgEnd: '#A78BFA', bg: '#0F172A' },
+  { name: 'Warm Gold', fg: '#FDE68A', fgEnd: '#F59E0B', bg: '#140E24' },
+];
+
+export interface QrTemplateDef {
+  id: QrTemplateId;
+  name: string;
+  badgeText: string;
+  defaultTitle: string;
+  defaultSubtitle: string;
+  cardBg: string;
+  cardBorder: string;
+  titleColor: string;
+  subtitleColor: string;
+  qrBg: string;
+  qrFg: string;
+  qrFgEnd?: string;
+  accentColor: string;
+  suggestedMode: 'url' | 'review' | 'location' | 'wifi' | 'vcard' | 'message';
+  suggestedIcon: QrBadgeIconId;
+  suggestedModule: QrModuleShape;
+  suggestedEye: QrEyeShape;
+  swatchBg: string;
+  swatchAccent: string;
+}
+
+export const QR_TEMPLATES: readonly QrTemplateDef[] = [
+  {
+    id: 'apple-minimal',
+    name: 'Apple Minimal',
+    badgeText: 'CLEAN',
+    defaultTitle: 'Scan to Open',
+    defaultSubtitle: 'Point your camera to launch instantly',
+    cardBg: '#FFFFFF',
+    cardBorder: '#E5E7EB',
+    titleColor: '#140E24',
+    subtitleColor: '#6B7280',
+    qrBg: '#FFFFFF',
+    qrFg: '#140E24',
+    accentColor: '#140E24',
+    suggestedMode: 'url',
+    suggestedIcon: 'globe',
+    suggestedModule: 'rounded',
+    suggestedEye: 'rounded',
+    swatchBg: '#FFFFFF',
+    swatchAccent: '#140E24',
+  },
+  {
+    id: 'google-review',
+    name: 'Google Review',
+    badgeText: 'REVIEWS',
+    defaultTitle: 'Review us on Google',
+    defaultSubtitle: 'Tap or scan to leave a 5-star review',
+    cardBg: '#FFFFFF',
+    cardBorder: '#E5E7EB',
+    titleColor: '#1F2937',
+    subtitleColor: '#4B5563',
+    qrBg: '#FFFFFF',
+    qrFg: '#1A73E8',
+    qrFgEnd: '#174EA6',
+    accentColor: '#FBBC04',
+    suggestedMode: 'review',
+    suggestedIcon: 'star',
+    suggestedModule: 'dots',
+    suggestedEye: 'rounded',
+    swatchBg: '#FFFFFF',
+    swatchAccent: '#1A73E8',
+  },
+  {
+    id: 'location',
+    name: 'Location & Maps',
+    badgeText: 'MAPS',
+    defaultTitle: 'Find Us Here',
+    defaultSubtitle: 'Scan for directions in Google Maps',
+    cardBg: '#FFFFFF',
+    cardBorder: '#D1FAE5',
+    titleColor: '#111827',
+    subtitleColor: '#4B5563',
+    qrBg: '#FFFFFF',
+    qrFg: '#059669',
+    qrFgEnd: '#065F46',
+    accentColor: '#10B981',
+    suggestedMode: 'location',
+    suggestedIcon: 'map-pin',
+    suggestedModule: 'rounded',
+    suggestedEye: 'circle',
+    swatchBg: '#ECFDF5',
+    swatchAccent: '#059669',
+  },
+  {
+    id: 'wifi-guest',
+    name: 'Guest Wi-Fi',
+    badgeText: 'WI-FI',
+    defaultTitle: 'Connect to Wi-Fi',
+    defaultSubtitle: 'Scan with camera to join network',
+    cardBg: '#FAF8F5',
+    cardBorder: '#E6DDF5',
+    titleColor: '#140E24',
+    subtitleColor: '#554B66',
+    qrBg: '#FFFFFF',
+    qrFg: '#6D28D9',
+    qrFgEnd: '#4C1D95',
+    accentColor: '#7C3AED',
+    suggestedMode: 'wifi',
+    suggestedIcon: 'wifi',
+    suggestedModule: 'rounded',
+    suggestedEye: 'rounded',
+    swatchBg: '#F3EEFF',
+    swatchAccent: '#7C3AED',
+  },
+  {
+    id: 'contact-card',
+    name: 'Business Card',
+    badgeText: 'CONTACT',
+    defaultTitle: 'Save Contact',
+    defaultSubtitle: 'Scan to add phone, email & website',
+    cardBg: '#F4F1EA',
+    cardBorder: '#E6DDF5',
+    titleColor: '#140E24',
+    subtitleColor: '#554B66',
+    qrBg: '#FFFFFF',
+    qrFg: '#140E24',
+    accentColor: '#7C3AED',
+    suggestedMode: 'vcard',
+    suggestedIcon: 'sowebuild',
+    suggestedModule: 'square',
+    suggestedEye: 'rounded',
+    swatchBg: '#F4F1EA',
+    swatchAccent: '#140E24',
+  },
+  {
+    id: 'dark-studio',
+    name: 'Dark Studio',
+    badgeText: 'PREMIUM',
+    defaultTitle: 'SoWeBuild Studio',
+    defaultSubtitle: 'Scan to explore digital products',
+    cardBg: '#140E24',
+    cardBorder: '#2F244D',
+    titleColor: '#FAF8F5',
+    subtitleColor: '#C4BAD6',
+    qrBg: '#1F1736',
+    qrFg: '#FAF8F5',
+    qrFgEnd: '#A78BFA',
+    accentColor: '#A78BFA',
+    suggestedMode: 'url',
+    suggestedIcon: 'sowebuild',
+    suggestedModule: 'dots',
+    suggestedEye: 'circle',
+    swatchBg: '#140E24',
+    swatchAccent: '#A78BFA',
+  },
+  {
+    id: 'plain',
+    name: 'QR Only',
+    badgeText: 'RAW',
+    defaultTitle: '',
+    defaultSubtitle: '',
+    cardBg: '#FFFFFF',
+    cardBorder: '#E6DDF5',
+    titleColor: '#140E24',
+    subtitleColor: '#554B66',
+    qrBg: '#FFFFFF',
+    qrFg: '#140E24',
+    accentColor: '#7C3AED',
+    suggestedMode: 'url',
+    suggestedIcon: 'none' as unknown as QrBadgeIconId,
+    suggestedModule: 'square',
+    suggestedEye: 'square',
+    swatchBg: '#FAF8F5',
+    swatchAccent: '#554B66',
+  },
+];
+
+export function getQrTemplateById(id: QrTemplateId): QrTemplateDef {
+  return QR_TEMPLATES.find((t) => t.id === id) ?? QR_TEMPLATES[0];
+}

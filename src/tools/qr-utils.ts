@@ -20,6 +20,20 @@ export interface ContactMsgQrInput {
   body?: string;
 }
 
+export function formatGoogleReviewPayload(urlOrPlaceId: string): string {
+  const trimmed = urlOrPlaceId.trim();
+  if (!trimmed) return 'https://sowebuild.in';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(trimmed)}`;
+}
+
+export function formatLocationPayload(queryOrUrl: string): string {
+  const trimmed = queryOrUrl.trim();
+  if (!trimmed) return 'https://maps.google.com/?q=Mumbai,India';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://maps.google.com/?q=${encodeURIComponent(trimmed)}`;
+}
+
 function escapeWifiField(value: string): string {
   return value.replace(/([\\;,:"])/g, '\\$1');
 }

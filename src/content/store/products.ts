@@ -1,8 +1,8 @@
 export type StoreCategory =
-  | 'Desktop Software (.exe)'
-  | 'Mobile App (.apk)'
+  | 'Desktop Apps'
+  | 'Android Apps'
   | 'Business System'
-  | 'Ebook / PDF'
+  | 'Books & Playbooks'
   | 'Template / Kit';
 
 export type StorePlatform = 'Windows' | 'Android' | 'Web' | 'PDF' | 'macOS';
@@ -52,13 +52,13 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       '300 MB available disk space',
     ],
     featured: true,
-    accentLabel: 'FLAGSHIP .EXE',
+    accentLabel: 'WINDOWS APP',
   },
   {
     slug: 'swb-engineering-playbook',
     title: 'SoWeBuild Engineering Playbook',
     tagline: 'Production Next.js, Cloudflare Edge, and system design handbook.',
-    category: 'Ebook / PDF',
+    category: 'Books & Playbooks',
     pricingType: 'free',
     priceInr: 0,
     version: 'v2.0.0',
@@ -79,9 +79,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   },
   {
     slug: 'fieldops-android-companion',
-    title: 'FieldOps Inventory APK',
+    title: 'FieldOps Inventory App',
     tagline: 'Barcode stock counter and dispatch scanner built for warehouses.',
-    category: 'Mobile App (.apk)',
+    category: 'Android Apps',
     pricingType: 'paid',
     priceInr: 999,
     version: 'v1.2.1',
@@ -97,13 +97,13 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     ],
     requirements: ['Android 10 (API 29) or higher', 'Rear camera with autofocus'],
     featured: true,
-    accentLabel: 'SIGNED .APK',
+    accentLabel: 'ANDROID APP',
   },
   {
     slug: 'invoice-desk-lite',
     title: 'InvoiceDesk Studio Utility',
     tagline: 'Fast desktop GST & USD invoice generator for solo freelancers.',
-    category: 'Desktop Software (.exe)',
+    category: 'Desktop Apps',
     pricingType: 'free',
     priceInr: 0,
     version: 'v1.1.0',
@@ -119,16 +119,16 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     ],
     requirements: ['Windows 10 / 11 (64-bit)', '200 MB disk space'],
     featured: false,
-    accentLabel: 'FREE .EXE',
+    accentLabel: 'FREE DESKTOP APP',
   },
 ];
 
 export const STORE_CATEGORIES: readonly ('All' | StoreCategory)[] = [
   'All',
   'Business System',
-  'Desktop Software (.exe)',
-  'Mobile App (.apk)',
-  'Ebook / PDF',
+  'Desktop Apps',
+  'Android Apps',
+  'Books & Playbooks',
   'Template / Kit',
 ];
 

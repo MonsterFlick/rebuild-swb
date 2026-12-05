@@ -281,6 +281,8 @@ export default function LineCursor(props: Partial<LineCursorProps>) {
         const target = { x: 0, y: 0 };
 
         let bornAt = 0;
+        let lastMoveAt = 0;
+        let loopActive = false;
         const holdMs = Math.max(0.1, colorShift) * 1000;
 
         const lineCfg: LineConfig = {
@@ -322,6 +324,11 @@ export default function LineCursor(props: Partial<LineCursorProps>) {
             const sy = rect.height > 0 ? frame!.clientHeight / rect.height : 1;
             target.x = (clientX - rect.left) * sx;
             target.y = (clientY - rect.top) * sy;
+            lastMoveAt = performance.now();
+            if (started && running && !loopActive) {
+                loopActive = true;
+                loop();
+            }
             if (e.cancelable) e.preventDefault();
         }
 
@@ -346,16 +353,35 @@ export default function LineCursor(props: Partial<LineCursorProps>) {
             updatePosition(e);
             buildLines();
             started = true;
+            loopActive = true;
             loop();
         }
 
         function loop() {
-            if (!running || !ctx || !canvas) return;
+            if (!running || !ctx || !canvas) {
+                loopActive = false;
+                return;
+            }
             ctx.globalCompositeOperation = "source-over";
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.globalCompositeOperation = "lighter";
-            if (bornAt === 0) bornAt = performance.now();
-            const held = Math.floor((performance.now() - bornAt) / holdMs);
+
+            const now = performance.now();
+            const firstLine = lines[0];
+            const spread =
+                firstLine && firstLine.nodes.length > 1
+                    ? Math.hypot(
+                          firstLine.nodes[firstLine.nodes.length - 1].x - target.x,
+                          firstLine.nodes[firstLine.nodes.length - 1].y - target.y
+                      )
+                    : 0;
+            if (now - lastMoveAt > 240 && spread < 0.75) {
+                loopActive = false;
+                rafId = 0;
+                return;
+            }
+
+            if (bornAt === 0) bornAt = now;
+            const held = Math.floor((now - bornAt) / holdMs);
             ctx.strokeStyle = strokes[held % strokes.length];
             ctx.lineWidth = Math.max(0.1, thickness);
 
@@ -371,7 +397,10 @@ export default function LineCursor(props: Partial<LineCursorProps>) {
         function handleFocus() {
             if (!running) {
                 running = true;
-                if (started) loop();
+                if (started && !loopActive) {
+                    loopActive = true;
+                    loop();
+                }
             }
         }
         function handleBlur() {

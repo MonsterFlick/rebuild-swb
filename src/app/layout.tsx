@@ -7,7 +7,6 @@ import { CartProvider } from '@/components/store/CartProvider';
 import { CartDrawer } from '@/components/store/CartDrawer';
 import { StudioHeader } from '@/components/layout/StudioHeader';
 import { StudioFooter } from '@/components/layout/StudioFooter';
-import { getAuthenticatedUser } from '@/lib/supabase/server';
 import { BRAND } from '@/lib/brand';
 import { publicEnv } from '@/env';
 import './globals.css';
@@ -71,30 +70,25 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  let userEmail: string | null = null;
-  try {
-    const user = await getAuthenticatedUser();
-    userEmail = user?.email ?? null;
-  } catch {
-    userEmail = null;
-  }
-
   return (
     <html
       lang="en"
       className={`${plusJakartaSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-alabaster font-sans text-ink antialiased">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-screen flex-col bg-alabaster font-sans text-ink antialiased"
+      >
         <LazyMotion features={domAnimation}>
           <SmoothScrollProvider>
             <PrecisionCursor />
             <CartProvider>
-              <StudioHeader userEmail={userEmail} />
+              <StudioHeader />
               <main className="flex-1">{children}</main>
               <StudioFooter />
               <CartDrawer />

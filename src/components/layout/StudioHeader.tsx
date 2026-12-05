@@ -11,7 +11,7 @@ import {
   type ReactionDockItem,
 } from '@/components/podie/animbits--specials-reaction-dock/registry/new-york/animations/specials/reaction-dock';
 import { useCart } from '@/components/store/CartProvider';
-import { EcosystemArcPicker } from '@/components/studio/EcosystemArcPicker';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -25,6 +25,7 @@ import {
 } from '@/components/icons';
 import { STORE_PRODUCTS } from '@/content/store/products';
 import { TOOLS_REGISTRY } from '@/tools/registry';
+import { ALL_BLOG_POSTS, ALL_WORK_CASES } from '@/content/_generated/manifest';
 import { PROJECT_TYPES } from '@/lib/validation/inquiry';
 import { BRAND } from '@/lib/brand';
 import { cn, formatInr } from '@/lib/utils';
@@ -36,32 +37,61 @@ interface SearchEntry {
   title: string;
   subtitle: string;
   badge: string;
+  group: 'hire' | 'products' | 'resources';
   href: string;
   keywords: string;
 }
+
+const TOP_NAV_LINKS = [
+  { label: 'Work', href: '/work' },
+  { label: 'Store', href: '/store' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'Guides', href: '/blogs' },
+] as const;
 
 const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
   {
     id: 'page-work',
     title: 'Our Work',
-    subtitle: 'Web apps, desktop software, mobile builds & AI systems',
-    badge: 'SECTION',
+    subtitle: 'Shipped web platforms, business systems & AI builds',
+    badge: 'AGENCY',
+    group: 'hire',
     href: '/work',
     keywords: 'work portfolio agency websites saas projects case studies',
   },
   {
+    id: 'page-inquiry',
+    title: 'Start a Project',
+    subtitle: 'Send your brief directly to Om Thakur (24h reply)',
+    badge: 'HIRE',
+    group: 'hire',
+    href: '/inquiry',
+    keywords: 'inquiry contact hire quote project custom build whatsapp',
+  },
+  {
     id: 'page-store',
     title: 'SoWeBuild Store',
-    subtitle: 'Downloadable .exe installers, .apk apps & playbooks',
-    badge: 'SECTION',
+    subtitle: 'Desktop apps, Android apps & engineering playbooks',
+    badge: 'STORE',
+    group: 'products',
     href: '/store',
-    keywords: 'store software download exe apk books ebook pdf',
+    keywords: 'store software download desktop android apps books playbook',
+  },
+  {
+    id: 'page-books',
+    title: 'Books & Playbooks',
+    subtitle: 'Typeset engineering handbooks & system design PDFs',
+    badge: 'BOOKS',
+    group: 'products',
+    href: '/store?category=Books+%26+Playbooks',
+    keywords: 'books playbook ebook pdf manual handbook',
   },
   {
     id: 'page-tools',
     title: 'Browser Tools',
-    subtitle: 'Free, instant, 100% local utilities',
-    badge: 'SECTION',
+    subtitle: 'Free, instant, 100% local browser utilities',
+    badge: 'TOOLS',
+    group: 'resources',
     href: '/tools',
     keywords: 'tools utilities free browser local qr json',
   },
@@ -69,26 +99,30 @@ const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
     id: 'page-guides',
     title: 'Blogs & Guides',
     subtitle: 'Engineering deep dives & architecture blueprints',
-    badge: 'SECTION',
+    badge: 'GUIDES',
+    group: 'resources',
     href: '/blogs',
     keywords: 'blogs guides articles nextjs cloudflare workers supabase',
-  },
-  {
-    id: 'page-inquiry',
-    title: 'Start a Project',
-    subtitle: 'Send your brief directly to Om Thakur',
-    badge: 'SECTION',
-    href: '/inquiry',
-    keywords: 'inquiry contact hire quote project custom build',
   },
 ];
 
 const ALL_SEARCH_ENTRIES: SearchEntry[] = [
+  ...STATIC_SEARCH_ENTRIES,
+  ...ALL_WORK_CASES.map((w) => ({
+    id: `work-${w.slug}`,
+    title: w.title,
+    subtitle: w.summary,
+    badge: 'CASE',
+    group: 'hire' as const,
+    href: `/work/${w.slug}`,
+    keywords: `${w.title} ${w.summary} ${w.category} ${w.stack.join(' ')}`.toLowerCase(),
+  })),
   ...STORE_PRODUCTS.map((p) => ({
     id: `store-${p.slug}`,
     title: p.title,
     subtitle: `${p.tagline} · ${formatInr(p.priceInr)}`,
-    badge: p.category === 'Ebook / PDF' ? 'BOOK' : 'STORE',
+    badge: p.category === 'Books & Playbooks' ? 'BOOK' : 'APP',
+    group: 'products' as const,
     href: `/store/${p.slug}`,
     keywords: `${p.title} ${p.tagline} ${p.category} ${p.platforms.join(' ')} ${p.accentLabel}`.toLowerCase(),
   })),
@@ -97,13 +131,84 @@ const ALL_SEARCH_ENTRIES: SearchEntry[] = [
     title: t.name,
     subtitle: t.shortDescription,
     badge: 'TOOL',
+    group: 'resources' as const,
     href: `/tools/${t.slug}`,
     keywords: `${t.name} ${t.shortDescription} ${t.category} ${t.keywords.join(' ')}`.toLowerCase(),
   })),
-  ...STATIC_SEARCH_ENTRIES,
+  ...ALL_BLOG_POSTS.filter((post) => !post.draft).map((post) => ({
+    id: `blog-${post.slug}`,
+    title: post.title,
+    subtitle: `${post.readingTime} · ${post.description}`,
+    badge: post.type === 'guide' ? 'GUIDE' : 'BLOG',
+    group: 'resources' as const,
+    href: `/blogs/${post.slug}`,
+    keywords: `${post.title} ${post.description} ${post.tags.join(' ')}`.toLowerCase(),
+  })),
 ];
 
+const DIRECTORY_GROUPS = [
+  {
+    title: 'Hire Us (Agency)',
+    items: STATIC_SEARCH_ENTRIES.filter((e) => e.group === 'hire'),
+  },
+  {
+    title: 'Apps & Books',
+    items: STATIC_SEARCH_ENTRIES.filter((e) => e.group === 'products'),
+  },
+  {
+    title: 'Free Tools & Guides',
+    items: STATIC_SEARCH_ENTRIES.filter((e) => e.group === 'resources'),
+  },
+] as const;
+
 const QUICK_PROJECT_TYPES = PROJECT_TYPES.slice(0, 5);
+
+function DockBridge({
+  openSearchRef,
+  onOpenSearchMode,
+}: {
+  openSearchRef: React.MutableRefObject<(() => void) | null>;
+  onOpenSearchMode: () => void;
+}) {
+  const { isExpanded, expand, collapse } = useExpandableDock();
+
+  React.useEffect(() => {
+    openSearchRef.current = () => {
+      onOpenSearchMode();
+      expand();
+    };
+    return () => {
+      openSearchRef.current = null;
+    };
+  }, [openSearchRef, onOpenSearchMode, expand]);
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+        e.preventDefault();
+        if (isExpanded) {
+          collapse();
+        } else {
+          onOpenSearchMode();
+          expand();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isExpanded, expand, collapse, onOpenSearchMode]);
+
+  return null;
+}
 
 function DockBarContent({
   count,
@@ -249,16 +354,16 @@ function DockExpandedPanel({
     }
   }, [isExpanded, panelMode]);
 
+  const trimmedQuery = query.trim().toLowerCase();
   const searchResults = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return ALL_SEARCH_ENTRIES.slice(0, 6);
+    if (!trimmedQuery) return [];
     return ALL_SEARCH_ENTRIES.filter(
       (entry) =>
-        entry.title.toLowerCase().includes(q) ||
-        entry.subtitle.toLowerCase().includes(q) ||
-        entry.keywords.includes(q)
-    ).slice(0, 6);
-  }, [query]);
+        entry.title.toLowerCase().includes(trimmedQuery) ||
+        entry.subtitle.toLowerCase().includes(trimmedQuery) ||
+        entry.keywords.includes(trimmedQuery)
+    ).slice(0, 7);
+  }, [trimmedQuery]);
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && searchResults[0]) {
@@ -330,7 +435,7 @@ function DockExpandedPanel({
             )}
           >
             <SearchIcon size={14} />
-            Search
+            Explore
           </button>
           <button
             type="button"
@@ -380,7 +485,7 @@ function DockExpandedPanel({
         </div>
       </div>
 
-      {/* SEARCH PANEL */}
+      {/* SEARCH & GLOBAL DIRECTORY PANEL */}
       {panelMode === 'search' && (
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           <div className="relative">
@@ -394,7 +499,7 @@ function DockExpandedPanel({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Search software, tools, books, guides..."
+              placeholder="Jump to work, apps, books, tools, guides..."
               className="h-10 w-full rounded-[14px] border border-hairline bg-pure pr-12 pl-10 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
             />
             <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-hairline bg-alabaster px-1.5 py-0.5 font-mono text-[9px] font-bold text-muted">
@@ -402,13 +507,47 @@ function DockExpandedPanel({
             </span>
           </div>
 
-          <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
-            {searchResults.length === 0 ? (
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+            {!trimmedQuery ? (
+              DIRECTORY_GROUPS.map((group) => (
+                <div key={group.title} className="space-y-1">
+                  <div className="px-1 font-mono text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
+                    {group.title}
+                  </div>
+                  <div className="grid gap-1 sm:grid-cols-2">
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        onClick={collapse}
+                        className="group flex items-center justify-between gap-2 rounded-[12px] border border-transparent bg-pure/80 px-3 py-2 transition-colors hover:border-brand/35 hover:bg-lilac/65"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="rounded-full border border-hairline bg-lilac px-1.5 py-0.5 font-mono text-[8px] font-bold text-brand-deep">
+                              {item.badge}
+                            </span>
+                            <span className="truncate font-sans text-xs font-bold text-ink">
+                              {item.title}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 truncate text-[11px] text-charcoal">{item.subtitle}</p>
+                        </div>
+                        <ArrowRightIcon
+                          size={14}
+                          className="shrink-0 text-muted transition-colors group-hover:text-brand-deep"
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))
+            ) : searchResults.length === 0 ? (
               <div className="rounded-[14px] border border-hairline bg-pure p-6 text-center">
                 <p className="text-sm font-semibold text-ink">No matching results</p>
                 <p className="mt-1 text-xs text-muted">
-                  Try searching for &ldquo;QR&rdquo;, &ldquo;Hotel&rdquo;, &ldquo;Playbook&rdquo;, or
-                  &ldquo;Work&rdquo;.
+                  Try searching for &ldquo;QR&rdquo;, &ldquo;Hotel&rdquo;, &ldquo;Playbook&rdquo;,
+                  &ldquo;Work&rdquo;, or &ldquo;Guide&rdquo;.
                 </p>
               </div>
             ) : (
@@ -552,18 +691,137 @@ function DockExpandedPanel({
   );
 }
 
-export function StudioHeader({ userEmail }: { userEmail?: string | null }) {
+export function StudioHeader({ userEmail: initialUserEmail }: { userEmail?: string | null }) {
+  const pathname = usePathname();
   const { count, setDrawerOpen } = useCart();
   const [panelMode, setPanelMode] = React.useState<DockPanelMode>('search');
+  const [userEmail, setUserEmail] = React.useState<string | null>(initialUserEmail ?? null);
+  const openSearchRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    let mounted = true;
+    supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (mounted) setUserEmail(data.user?.email ?? null);
+      })
+      .catch(() => {
+        // Ignore transient browser auth read errors
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (mounted) setUserEmail(session?.user?.email ?? null);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const isRouteActive = React.useCallback(
+    (href: string) => pathname === href || pathname.startsWith(`${href}/`),
+    [pathname]
+  );
 
   return (
     <>
-      <EcosystemArcPicker />
+      {/* Quiet Persistent Top Bar for Immediate Orientation */}
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-hairline bg-[rgba(250,248,245,0.86)] backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link href="/" className="inline-flex shrink-0 items-center" aria-label="SoWeBuild Home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logos/sowebuild-logo-light.svg"
+              alt="SoWeBuild"
+              width={132}
+              height={22}
+              className="h-[22px] w-auto"
+            />
+          </Link>
+
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+            {TOP_NAV_LINKS.map((link) => {
+              const active = isRouteActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  data-cursor="interactive"
+                  className={cn(
+                    'inline-flex items-center gap-1.5 font-sans text-sm font-medium transition-colors',
+                    active ? 'font-semibold text-ink' : 'text-charcoal hover:text-ink'
+                  )}
+                >
+                  {active && <span className="h-1.5 w-1.5 rounded-full bg-brand" />}
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openSearchRef.current?.()}
+              data-cursor="interactive"
+              aria-label="Open Search and Studio Directory"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-pure px-2.5 font-mono text-[11px] font-semibold text-charcoal transition-colors hover:border-brand/50 hover:text-ink"
+            >
+              <SearchIcon size={14} className="text-brand-deep" />
+              <span className="hidden sm:inline">Explore</span>
+              <kbd className="hidden rounded border border-hairline bg-alabaster px-1 py-0.5 text-[9px] text-muted lg:inline">
+                ⌘K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              data-cursor="interactive"
+              aria-label="Open Cart"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-pure px-2.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-brand/50"
+            >
+              <ShoppingBagIcon size={14} className="text-brand-deep" />
+              {count > 0 && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-pure">
+                  {count}
+                </span>
+              )}
+            </button>
+
+            <Link
+              href={userEmail ? '/account' : '/auth/signin'}
+              data-cursor="interactive"
+              className="hidden h-8 items-center gap-1 rounded-full border border-hairline bg-pure px-2.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-brand/50 sm:inline-flex"
+            >
+              <UserIcon size={14} className="text-brand-deep" />
+              <span>{userEmail ? 'Library' : 'Sign in'}</span>
+            </Link>
+
+            <Link
+              href="/inquiry"
+              data-cursor="interactive"
+              className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-ink px-3.5 font-sans text-xs font-semibold text-alabaster transition-colors hover:bg-brand-deep"
+            >
+              <span>Start a Project</span>
+              <ArrowRightIcon size={14} className="hidden sm:inline" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Bottom Floating Dock (5-Way Wayfinder + Explore & Quick Inquiry Drawer) */}
       <nav aria-label="Primary studio dock">
         <ExpandableDock
           collapsedWidth="min(92vw, 356px)"
-          expandedWidth="min(92vw, 580px)"
-          expandedHeight="min(76vh, 420px)"
+          expandedWidth="min(92vw, 600px)"
+          expandedHeight="min(78vh, 450px)"
           headerClickToggles={false}
           headerContent={
             <DockBarContent
@@ -573,6 +831,10 @@ export function StudioHeader({ userEmail }: { userEmail?: string | null }) {
             />
           }
         >
+          <DockBridge
+            openSearchRef={openSearchRef}
+            onOpenSearchMode={() => setPanelMode('search')}
+          />
           <DockExpandedPanel
             userEmail={userEmail}
             count={count}

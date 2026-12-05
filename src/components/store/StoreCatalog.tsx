@@ -25,8 +25,18 @@ export function StoreCatalog({ products }: { products: StoreProduct[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawCategory = searchParams.get('category') || 'All';
-  const category = STORE_CATEGORIES.includes(rawCategory as (typeof STORE_CATEGORIES)[number])
-    ? rawCategory
+  const normalizedCategory =
+    rawCategory === 'Ebook / PDF'
+      ? 'Books & Playbooks'
+      : rawCategory === 'Desktop Software (.exe)'
+        ? 'Desktop Apps'
+        : rawCategory === 'Mobile App (.apk)'
+          ? 'Android Apps'
+          : rawCategory;
+  const category = STORE_CATEGORIES.includes(
+    normalizedCategory as (typeof STORE_CATEGORIES)[number]
+  )
+    ? normalizedCategory
     : 'All';
   const [pricingFilter, setPricingFilter] = React.useState<'all' | 'free' | 'paid'>('all');
   const [query, setQuery] = React.useState('');
@@ -93,7 +103,7 @@ export function StoreCatalog({ products }: { products: StoreProduct[] }) {
           />
           <StudioInput
             type="search"
-            placeholder="Search apps, .exe, .apk, ebooks..."
+            placeholder="Search apps, business systems, books..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-10"
