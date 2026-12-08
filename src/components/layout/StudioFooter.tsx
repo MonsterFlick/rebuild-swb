@@ -48,13 +48,18 @@ export function StudioFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/founder" className="transition-colors hover:text-alabaster">
+                    Meet Founder ({BRAND.founder})
+                  </Link>
+                </li>
+                <li>
                   <a
                     href={BRAND.founderUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="transition-colors hover:text-alabaster"
                   >
-                    {BRAND.founder}
+                    omthakur.in
                   </a>
                 </li>
                 <li className="text-xs text-alabaster/50">{BRAND.locationShort}</li>

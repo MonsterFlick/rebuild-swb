@@ -7,6 +7,9 @@ import { getWorkCases } from '@/lib/content';
 export const metadata: Metadata = {
   title: 'Our Work',
   description: 'Selected web apps, desktop systems, mobile builds, and AI products shipped by SoWeBuild.',
+  alternates: {
+    canonical: '/work',
+  },
 };
 
 export default function WorkPage() {

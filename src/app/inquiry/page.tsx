@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SectionPageShell } from '@/components/studio/SectionPageShell';
 import { StudioButton } from '@/components/studio/StudioButton';
 import { CopyEmailChip, InquiryForm } from '@/components/inquiry/InquiryForm';
@@ -9,6 +10,9 @@ export const metadata: Metadata = {
   title: 'Start a Project',
   description:
     'Send your web app, desktop software, mobile, or AI brief directly to Om Thakur at SoWeBuild.',
+  alternates: {
+    canonical: '/inquiry',
+  },
 };
 
 export default async function InquiryPage({
@@ -48,6 +52,12 @@ export default async function InquiryPage({
             <div className="mt-8 space-y-2 border-t border-hairline pt-5 font-mono text-xs text-muted">
               <div>LOCATION · {BRAND.locationShort.toUpperCase()}</div>
               <div>CALLING · {BRAND.callingDisplay}</div>
+              <div>
+                FOUNDER ·{' '}
+                <Link href="/founder" className="text-brand-deep hover:underline">
+                  {BRAND.founder}
+                </Link>
+              </div>
             </div>
           </div>
         </div>

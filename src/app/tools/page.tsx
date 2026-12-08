@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: 'Online Browser Tools',
   description:
     'Free, instant, zero-login browser utilities starting with QR Code Maker. Runs 100% locally.',
+  alternates: {
+    canonical: '/tools',
+  },
 };
 
 export default function ToolsPage() {

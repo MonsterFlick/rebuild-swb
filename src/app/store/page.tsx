@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: 'SoWeBuild Store',
   description:
     'Downloadable desktop apps, Android apps, business systems, and engineering playbooks built by SoWeBuild.',
+  alternates: {
+    canonical: '/store',
+  },
 };
 
 export default function StorePage() {

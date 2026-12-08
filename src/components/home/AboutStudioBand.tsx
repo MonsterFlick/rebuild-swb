@@ -6,7 +6,7 @@ import { motion } from 'motion/react';
 import { EyebrowPill } from '@/components/studio/Surfaces';
 import { SplitHeadline } from '@/components/studio/SplitHeadline';
 import { MetricOdometer } from '@/components/studio/MetricOdometer';
-import { ArrowUpRightIcon, CodeIcon, CpuIcon, MonitorIcon, SmartphoneIcon } from '@/components/icons';
+import { ArrowRightIcon, CodeIcon, CpuIcon, MonitorIcon, SmartphoneIcon } from '@/components/icons';
 import { BRAND } from '@/lib/brand';
 
 const PILLARS = [
@@ -67,21 +67,23 @@ export function AboutStudioBand() {
           <div className="lg:col-span-5">
             <p className="text-base leading-relaxed text-alabaster/80">
               Founded by{' '}
-              <a
-                href={BRAND.founderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/founder"
                 className="inline-flex items-center gap-0.5 font-semibold text-brand-soft underline-offset-4 hover:underline"
               >
                 {BRAND.founder}
-                <ArrowUpRightIcon size={14} />
-              </a>{' '}
+                <ArrowRightIcon size={14} />
+              </Link>{' '}
               in Mumbai, SoWeBuild is an independent product and engineering studio. We design and
               ship bespoke client software alongside our own downloadable desktop apps, engineering
               playbooks, and local browser utilities.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold tracking-[0.08em] text-alabaster/60 uppercase">
               <span>{BRAND.locationShort}</span>
+              <span>·</span>
+              <Link href="/founder" className="text-brand-soft transition-colors hover:text-alabaster">
+                Meet the Founder &rarr;
+              </Link>
               <span>·</span>
               <Link href="/inquiry" className="text-brand-soft transition-colors hover:text-alabaster">
                 Direct 24h Engineering Reply &rarr;

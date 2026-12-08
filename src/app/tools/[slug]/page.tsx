@@ -27,6 +27,9 @@ export async function generateMetadata({
     title: `${tool.name} - Free Online Tool`,
     description: tool.shortDescription,
     keywords: tool.keywords,
+    alternates: {
+      canonical: `/tools/${tool.slug}`,
+    },
   };
 }
 

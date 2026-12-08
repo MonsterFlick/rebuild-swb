@@ -52,6 +52,15 @@ const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
     keywords: 'work portfolio agency websites saas projects case studies',
   },
   {
+    id: 'page-founder',
+    title: 'Meet Founder: Om Thakur',
+    subtitle: 'Software Engineer & Founder at SoWeBuild (Mumbai)',
+    badge: 'FOUNDER',
+    group: 'hire',
+    href: '/founder',
+    keywords: 'om thakur founder software engineer backend distributed systems omthakur.in',
+  },
+  {
     id: 'page-inquiry',
     title: 'Start a Project',
     subtitle: 'Send your brief directly to Om Thakur (24h reply)',

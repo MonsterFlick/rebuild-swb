@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     '',
     '/work',
+    '/founder',
     '/store',
     '/tools',
     '/inquiry',
@@ -21,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}${path}`,
     lastModified: now,
     changeFrequency: path === '' ? 'weekly' : 'monthly',
-    priority: path === '' ? 1 : 0.8,
+    priority: path === '' ? 1 : path === '/founder' ? 0.9 : 0.8,
   }));
 
   const workRoutes: MetadataRoute.Sitemap = getWorkCases().map((item) => ({
