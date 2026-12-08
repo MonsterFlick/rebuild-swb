@@ -65,14 +65,14 @@ describe('Inquiry Validation Schema', () => {
     expect(featured[0]?.slug).toBe('fertisure');
   });
 
-  it('rejects short briefs and invalid emails', () => {
+  it('rejects empty briefs and invalid emails', () => {
     const res = inquirySchema.safeParse({
       name: 'A',
       email: 'not-an-email',
       projectType: 'Web App / SaaS',
       budgetRange: 'Not sure yet',
       timeline: 'Flexible',
-      brief: 'too short',
+      brief: '   ',
     });
     expect(res.success).toBe(false);
   });

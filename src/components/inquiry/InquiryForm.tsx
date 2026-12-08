@@ -228,7 +228,6 @@ export function InquiryForm({ referenceSlug }: { referenceSlug?: string }) {
             id="inq-brief"
             rows={4}
             required
-            minLength={20}
             maxLength={3000}
             placeholder="Describe what you want to build, target users, and any integrations or deadlines..."
             value={brief}

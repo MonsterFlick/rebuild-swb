@@ -30,7 +30,7 @@ export const inquirySchema = z.object({
   brief: z
     .string()
     .trim()
-    .min(20, 'Please share a brief overview (at least 20 characters).')
+    .min(1, 'Please share a brief overview of your project.')
     .max(3000, 'Brief must stay under 3,000 characters.'),
   turnstileToken: z.string().optional().or(z.literal('')),
 });

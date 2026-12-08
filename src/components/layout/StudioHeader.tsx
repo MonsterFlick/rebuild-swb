@@ -349,8 +349,8 @@ function DockExpandedPanel({
       setInquiryError('Please enter a valid email.');
       return;
     }
-    if (brief.trim().length < 20) {
-      setInquiryError('Please share at least 20 characters about your project.');
+    if (!brief.trim()) {
+      setInquiryError('Please share what you want to build.');
       return;
     }
 
@@ -609,7 +609,7 @@ function DockExpandedPanel({
                 required
                 value={brief}
                 onChange={(e) => setBrief(e.target.value)}
-                placeholder="Tell us what you want to build (min. 20 chars)..."
+                placeholder="Tell us what you want to build..."
                 className="w-full resize-none rounded-[12px] border border-hairline bg-pure p-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:outline-none"
               />
 

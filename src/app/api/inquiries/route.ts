@@ -12,8 +12,8 @@ const MAX_INQUIRIES_PER_HOUR = 5;
 async function verifyTurnstile(token: string | undefined, ip: string): Promise<boolean> {
   const { TURNSTILE_SECRET_KEY } = getServerEnv();
   if (!TURNSTILE_SECRET_KEY) {
-    // Allow local dev testing when Turnstile secret is not configured
-    return process.env.NODE_ENV !== 'production';
+    // Skip Turnstile verification when Turnstile is not configured on the server
+    return true;
   }
   if (!token) return false;
 
