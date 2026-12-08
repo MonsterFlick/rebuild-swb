@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
 import { SectionPageShell } from '@/components/studio/SectionPageShell';
 import { ToolsHub } from '@/components/tools/ToolsHub';
-import { TOOLS_REGISTRY } from '@/tools/registry';
+import { getVisibleTools } from '@/tools/registry';
 
 export const metadata: Metadata = {
   title: 'Online Browser Tools',
   description:
-    'Free, instant, zero-login browser utilities including QR Code Maker and JSON Formatter. Runs 100% locally.',
+    'Free, instant, zero-login browser utilities starting with QR Code Maker. Runs 100% locally.',
 };
 
 export default function ToolsPage() {
+  const visibleTools = getVisibleTools();
   return (
     <SectionPageShell
       eyebrow="FREE BROWSER UTILITIES · NO SIGN-UP"
@@ -17,7 +18,7 @@ export default function ToolsPage() {
       highlightWords={['100%', 'local', 'in', 'browser']}
       description="Fast, privacy-first utilities that run completely inside your browser tab."
     >
-      <ToolsHub tools={TOOLS_REGISTRY} />
+      <ToolsHub tools={visibleTools} />
     </SectionPageShell>
   );
 }

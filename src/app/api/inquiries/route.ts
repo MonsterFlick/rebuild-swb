@@ -98,9 +98,9 @@ export async function POST(request: Request) {
     if (inserted?.id) {
       inquiryId = inserted.id;
     }
-  } else if (process.env.NODE_ENV === 'production') {
+  } else if (process.env.NODE_ENV === 'production' && !getServerEnv().NOTIFY_WEBHOOK_URL) {
     return NextResponse.json(
-      { error: 'Database is not configured on the server.' },
+      { error: 'Inquiry delivery is not configured on the server.' },
       { status: 503 }
     );
   }

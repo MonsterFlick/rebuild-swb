@@ -109,20 +109,6 @@ export function ToolsHub({ tools }: { tools: ToolDefinition[] }) {
         </div>
       )}
 
-      {/* Quiet Cross-Link Strip to /store */}
-      <div className="mt-14 flex flex-col items-start justify-between gap-4 rounded-[20px] border border-hairline bg-paper px-6 py-5 sm:flex-row sm:items-center">
-        <p className="text-sm font-medium text-ink">
-          Need downloadable desktop apps, mobile builds, or playbooks? Explore the SoWeBuild Store.
-        </p>
-        <Link
-          href="/store"
-          data-cursor="interactive"
-          className="group inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-bold tracking-[0.08em] text-brand-deep uppercase hover:underline"
-        >
-          Visit Store
-          <ArrowRightIcon size={14} />
-        </Link>
-      </div>
     </div>
   );
 }

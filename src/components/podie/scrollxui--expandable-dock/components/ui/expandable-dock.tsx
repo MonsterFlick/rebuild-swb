@@ -108,7 +108,7 @@ const ExpandableDock = ({
             borderRadius: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
           }}
           className={cn(
-            'pointer-events-auto flex max-w-[94vw] flex-col-reverse border border-hairline/90 bg-[rgba(250,248,245,0.82)] shadow-[var(--shadow-elevated)] backdrop-blur-xl',
+            'pointer-events-auto flex max-w-[94vw] flex-col-reverse border border-hairline/90 bg-[rgba(250,248,245,0.96)] shadow-[var(--shadow-elevated)]',
             isExpanded ? 'overflow-hidden' : 'overflow-visible',
             className
           )}

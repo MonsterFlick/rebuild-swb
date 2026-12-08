@@ -40,6 +40,8 @@ export function PrecisionCursor() {
     let hovering = false;
     let pressing = false;
     let inTextField = false;
+    let lastTarget: EventTarget | null = null;
+    let lastAppearanceKey = '';
 
     let targetX = -100;
     let targetY = -100;
@@ -48,13 +50,16 @@ export function PrecisionCursor() {
     let currentScale = 1;
 
     const getTargetScale = () => {
-      if (pressing) return 0.82;
+      if (pressing) return 0.84;
       if (inTextField) return 0.65;
-      if (hovering) return 1.45;
+      if (hovering) return 1.4;
       return 1;
     };
 
     const syncAppearance = () => {
+      const key = `${visible}-${inTextField}-${hovering}`;
+      if (key === lastAppearanceKey) return;
+      lastAppearanceKey = key;
       ring.style.opacity = visible ? (inTextField ? '0.35' : '1') : '0';
       ring.style.borderColor = hovering
         ? 'rgba(124, 58, 237, 0.72)'
@@ -68,9 +73,9 @@ export function PrecisionCursor() {
       const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
       lastTime = now;
 
-      // Frame-rate independent exponential smoothing
-      const posFactor = 1 - Math.exp(-16 * dt);
-      const scaleFactor = 1 - Math.exp(-18 * dt);
+      // Tight, snappy exponential smoothing across 60-240Hz
+      const posFactor = 1 - Math.exp(-36 * dt);
+      const scaleFactor = 1 - Math.exp(-24 * dt);
 
       currentX += (targetX - currentX) * posFactor;
       currentY += (targetY - currentY) * posFactor;
@@ -102,6 +107,8 @@ export function PrecisionCursor() {
     };
 
     const updateHitTarget = (target: EventTarget | null) => {
+      if (target === lastTarget) return;
+      lastTarget = target;
       if (!(target instanceof Element)) {
         hovering = false;
         inTextField = false;

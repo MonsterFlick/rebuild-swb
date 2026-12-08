@@ -3,7 +3,6 @@
 import * as React from 'react';
 import Script from 'next/script';
 import {
-  BUDGET_RANGES,
   PROJECT_TYPES,
   TIMELINES,
   type InquiryPayload,
@@ -37,9 +36,6 @@ export function InquiryForm({ referenceSlug }: { referenceSlug?: string }) {
   const [phone, setPhone] = React.useState('');
   const [projectType, setProjectType] = React.useState<InquiryPayload['projectType']>(
     PROJECT_TYPES[0]
-  );
-  const [budgetRange, setBudgetRange] = React.useState<InquiryPayload['budgetRange']>(
-    BUDGET_RANGES[1]
   );
   const [timeline, setTimeline] = React.useState<InquiryPayload['timeline']>(TIMELINES[1]);
   const [brief, setBrief] = React.useState(
@@ -84,7 +80,6 @@ export function InquiryForm({ referenceSlug }: { referenceSlug?: string }) {
           email,
           phone,
           projectType,
-          budgetRange,
           timeline,
           brief,
           turnstileToken,
@@ -161,7 +156,7 @@ export function InquiryForm({ referenceSlug }: { referenceSlug?: string }) {
               id="inq-name"
               required
               minLength={2}
-              placeholder="Aarav Mehta"
+              placeholder="Om Thakur"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -177,7 +172,7 @@ export function InquiryForm({ referenceSlug }: { referenceSlug?: string }) {
               id="inq-email"
               type="email"
               required
-              placeholder="aarav@company.com"
+              placeholder="omthakur2366@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -208,17 +203,6 @@ export function InquiryForm({ referenceSlug }: { referenceSlug?: string }) {
             options={PROJECT_TYPES}
             value={projectType}
             onChange={(v) => setProjectType(v as InquiryPayload['projectType'])}
-          />
-        </div>
-
-        <div>
-          <span className="mb-2 block font-mono text-[11px] font-bold tracking-[0.08em] text-charcoal uppercase">
-            Estimated Budget
-          </span>
-          <ChoiceChips
-            options={BUDGET_RANGES}
-            value={budgetRange}
-            onChange={(v) => setBudgetRange(v as InquiryPayload['budgetRange'])}
           />
         </div>
 

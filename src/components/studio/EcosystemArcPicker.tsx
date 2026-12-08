@@ -11,7 +11,6 @@ const ECOSYSTEM_OPTIONS: readonly (ArcPickerOption & { href: string })[] = [
   { value: '/work', label: 'Work', href: '/work' },
   { value: '/store', label: 'Store', href: '/store' },
   { value: '/tools', label: 'Tools', href: '/tools' },
-  { value: '/blogs', label: 'Guides', href: '/blogs' },
   { value: '/inquiry', label: 'Inquiry', href: '/inquiry' },
   { value: '/', label: 'Home', href: '/' },
 ];

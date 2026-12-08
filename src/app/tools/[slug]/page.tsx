@@ -8,11 +8,11 @@ import { BentoCard } from '@/components/studio/Surfaces';
 import { QrMakerTool } from '@/components/tools/qr-maker/QrMakerTool';
 import { JsonFormatterTool } from '@/components/tools/json-formatter/JsonFormatterTool';
 import { SocialPreviewStudio } from '@/components/tools/social-preview/SocialPreviewStudio';
-import { getToolBySlug, TOOLS_REGISTRY } from '@/tools/registry';
+import { getToolBySlug, getVisibleTools } from '@/tools/registry';
 import { publicEnv } from '@/env';
 
 export function generateStaticParams() {
-  return TOOLS_REGISTRY.map((tool) => ({ slug: tool.slug }));
+  return getVisibleTools().map((tool) => ({ slug: tool.slug }));
 }
 
 export async function generateMetadata({
@@ -22,7 +22,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
-  if (!tool) return { title: 'Tool Not Found' };
+  if (!tool || tool.hidden) return { title: 'Tool Not Found' };
   return {
     title: `${tool.name} - Free Online Tool`,
     description: tool.shortDescription,
@@ -37,9 +37,9 @@ export default async function ToolDetailPage({
 }) {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
-  if (!tool) notFound();
+  if (!tool || tool.hidden) notFound();
 
-  const relatedTools = TOOLS_REGISTRY.filter((t) => t.slug !== tool.slug);
+  const relatedTools = getVisibleTools().filter((t) => t.slug !== tool.slug);
 
   const jsonLd = {
     '@context': 'https://schema.org',

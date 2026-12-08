@@ -17,26 +17,18 @@ import {
   PLATFORM_SPECS,
   resolveSafeZonesForFormat,
 } from '@/tools/social-preview-config';
-import { filterPublishedBlogs, type BlogPostMeta } from '@/lib/content';
+import { filterPublishedBlogs, getFeaturedWorkCases, getWorkCases, type BlogPostMeta } from '@/lib/content';
 
 describe('Storefront Authoritative Pricing', () => {
-  it('computes server-side paise totals and strips free, duplicate, unknown, and owned items', () => {
+  it('strips unknown or unavailable slugs cleanly when store catalog has no active paid releases', () => {
     const owned = new Set(['fieldops-android-companion']);
     const result = resolveAuthoritativeCheckout(
-      [
-        'hotel-management-system',
-        'hotel-management-system',
-        'swb-engineering-playbook', // free -> stripped
-        'fieldops-android-companion', // already owned -> stripped
-        'non-existent-slug',
-      ],
+      ['hotel-management-system', 'non-existent-slug'],
       owned
     );
 
-    expect(result.items).toHaveLength(1);
-    expect(result.items[0]?.product.slug).toBe('hotel-management-system');
-    expect(result.items[0]?.unitPricePaise).toBe(249900);
-    expect(result.totalPaise).toBe(249900);
+    expect(result.items).toHaveLength(0);
+    expect(result.totalPaise).toBe(0);
   });
 });
 
@@ -50,18 +42,27 @@ describe('Workers Web Crypto HMAC Verification', () => {
 });
 
 describe('Inquiry Validation Schema', () => {
-  it('accepts valid structured project inquiry payloads', () => {
+  it('accepts valid structured project inquiry payloads without requiring budget', () => {
     const res = inquirySchema.safeParse({
       name: 'Om Thakur',
-      email: 'om@sowebuild.in',
+      email: 'omthakur2366@gmail.com',
       phone: '+91 75886 66776',
       projectType: 'Web App / SaaS',
-      budgetRange: '₹1L-₹3L / $1.2k-$3.5k',
       timeline: '1-3 months',
       brief: 'We need a production Next.js SaaS platform running on Cloudflare Workers.',
       turnstileToken: 'test-token',
     });
     expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.budgetRange).toBe('Not sure yet');
+    }
+  });
+
+  it('orders FertiSure IVF Systems first in work cases', () => {
+    const cases = getWorkCases();
+    const featured = getFeaturedWorkCases();
+    expect(cases[0]?.slug).toBe('fertisure');
+    expect(featured[0]?.slug).toBe('fertisure');
   });
 
   it('rejects short briefs and invalid emails', () => {

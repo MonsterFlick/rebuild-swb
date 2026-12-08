@@ -21,7 +21,10 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
   const nextHintRef = React.useRef<HTMLDivElement | null>(null);
   const nextSectionRef = React.useRef<HTMLDivElement | null>(null);
   const progressBarRef = React.useRef<HTMLDivElement | null>(null);
-  const [phase, setPhase] = React.useState<'intro' | 'ring' | 'next'>('intro');
+  const overlayLayerRef = React.useRef<HTMLDivElement | null>(null);
+  const [ringActive, setRingActive] = React.useState(true);
+  const [ringBreathCount, setRingBreathCount] = React.useState(0);
+  const currentPhaseRef = React.useRef<'intro' | 'ring' | 'next'>('intro');
 
   useGSAP(
     () => {
@@ -105,21 +108,45 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
       //                   while SelectedWorkBand grows directly OUT OF THE CENTER of the circle
       //                   (clipPath circle 0% -> 135%, scale 0.22 -> 1, opacity 0 -> 1).
       //    At 1.00      : Stage unpins with SelectedWorkBand already full-screen & interactive!
+      const applyPhaseDom = (nextPhase: 'intro' | 'ring' | 'next') => {
+        if (currentPhaseRef.current === nextPhase) return;
+        currentPhaseRef.current = nextPhase;
+
+        if (nextSectionRef.current) {
+          nextSectionRef.current.style.pointerEvents = nextPhase === 'next' ? 'auto' : 'none';
+          nextSectionRef.current.style.zIndex = nextPhase === 'next' ? '30' : '15';
+        }
+        if (overlayLayerRef.current) {
+          overlayLayerRef.current.style.pointerEvents = nextPhase === 'next' ? 'none' : 'auto';
+          overlayLayerRef.current.style.zIndex = nextPhase === 'next' ? '10' : '20';
+        }
+        if (ringLayerRef.current) {
+          ringLayerRef.current.style.pointerEvents = nextPhase === 'ring' ? 'auto' : 'none';
+        }
+        if (introLayerRef.current) {
+          introLayerRef.current.style.pointerEvents = nextPhase === 'intro' ? 'auto' : 'none';
+        }
+        setRingActive(nextPhase !== 'next');
+        if (nextPhase === 'ring') {
+          setRingBreathCount((c) => c + 1);
+        }
+      };
+
       const scrollTl = gsap.timeline({
         scrollTrigger: {
           trigger: stageRef.current,
           start: 'top top',
-          end: '+=200%',
+          end: '+=185%',
           pin: true,
           anticipatePin: 1,
-          scrub: 0.5,
+          scrub: 0.4,
           onUpdate: (self) => {
-            if (self.progress >= 0.74) {
-              setPhase('next');
-            } else if (self.progress >= 0.26) {
-              setPhase('ring');
+            if (self.progress >= 0.68) {
+              applyPhaseDom('next');
+            } else if (self.progress >= 0.24) {
+              applyPhaseDom('ring');
             } else {
-              setPhase('intro');
+              applyPhaseDom('intro');
             }
           },
         },
@@ -178,16 +205,16 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
           0.04
         );
 
-        // Phase 3: zoom deep into the center of the concentric rings
+        // Phase 3: gently expand and dissolve the concentric rings into Selected Work
         scrollTl.to(
           ringLayerRef.current,
           {
-            scale: 6.5,
+            scale: 2.4,
             opacity: 0,
-            ease: 'power3.in',
-            duration: 0.42,
+            ease: 'power2.inOut',
+            duration: 0.38,
           },
-          0.56
+          0.5
         );
       }
 
@@ -196,28 +223,32 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
           nextHintRef.current,
           { opacity: 0, y: 10 },
           { opacity: 1, y: 0, ease: 'power2.out', duration: 0.09 },
-          0.32
+          0.3
         );
         scrollTl.to(
           nextHintRef.current,
           { opacity: 0, y: -8, ease: 'power1.in', duration: 0.08 },
-          0.56
+          0.5
         );
       }
 
-      // Next section cross-fades in cleanly at full scale (zero floating box effect)
+      // Next section glides smoothly forward out of the dissolving ring
       if (nextSectionRef.current) {
         scrollTl.fromTo(
           nextSectionRef.current,
           {
             opacity: 0,
+            y: 36,
+            scale: 0.96,
           },
           {
             opacity: 1,
+            y: 0,
+            scale: 1,
             ease: 'power2.out',
-            duration: 0.34,
+            duration: 0.4,
           },
-          0.66
+          0.56
         );
       }
     },
@@ -238,14 +269,12 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
         style={{ transform: 'scaleX(0)' }}
       />
 
-      {/* Next section cross-fades cleanly at 100% scale */}
+      {/* Next section glides smoothly forward out of the dissolving ring */}
       {children && (
         <div
           ref={nextSectionRef}
-          className={`relative w-full ${
-            phase === 'next' ? 'pointer-events-auto z-30' : 'pointer-events-none z-10'
-          }`}
-          style={{ opacity: 0 }}
+          className="pointer-events-none relative z-[15] w-full will-change-transform"
+          style={{ opacity: 0, transform: 'translate3d(0, 36px, 0) scale(0.96)' }}
         >
           {children}
         </div>
@@ -253,27 +282,24 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
 
       {/* Pinned 100dvh Overlay for SoWeBuild Intro + GlyphRing */}
       <div
-        className={`absolute inset-x-0 top-0 h-[100dvh] w-full overflow-hidden ${
-          phase === 'next' ? 'pointer-events-none z-10' : 'z-20'
-        }`}
+        ref={overlayLayerRef}
+        className="absolute inset-x-0 top-0 z-20 h-[100dvh] w-full overflow-hidden"
       >
-        {/* Background -> Full-Focus -> Deep Center-Zoom GlyphRing */}
+        {/* Background -> Full-Focus -> Smooth Dissolve GlyphRing */}
         <div
           ref={ringLayerRef}
           aria-label="Interactive SoWeBuild navigation rings"
-          className={`absolute inset-0 h-full w-full origin-center will-change-transform ${
-            phase === 'ring' ? 'pointer-events-auto z-20' : 'pointer-events-none z-10'
-          }`}
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full origin-center will-change-transform"
           style={{ opacity: 0.14, transform: 'scale(0.88)' }}
         >
-          <GlyphRing active={phase !== 'next'} />
+          <GlyphRing active={ringActive} breathTrigger={ringBreathCount} />
         </div>
 
         {/* Subtle Top-Right Hint when GlyphRing is active */}
         <div
           ref={nextHintRef}
           aria-hidden="true"
-          className="pointer-events-none fixed top-6 right-6 z-30 hidden items-center gap-2 rounded-full border border-hairline bg-[rgba(250,248,245,0.85)] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.12em] text-muted uppercase backdrop-blur-md sm:inline-flex"
+          className="pointer-events-none fixed top-6 right-6 z-30 hidden items-center gap-2 rounded-full border border-hairline bg-[rgba(250,248,245,0.92)] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.12em] text-muted uppercase sm:inline-flex"
           style={{ opacity: 0 }}
         >
           <span>Click any word or scroll into Work</span>
@@ -283,9 +309,7 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
         {/* Intro Layer */}
         <div
           ref={introLayerRef}
-          className={`relative flex h-full w-full flex-col justify-between px-6 pt-20 pb-24 sm:px-10 sm:pt-24 ${
-            phase === 'intro' ? 'pointer-events-auto z-20' : 'pointer-events-none z-10'
-          }`}
+          className="pointer-events-auto relative z-20 flex h-full w-full flex-col justify-between px-6 pt-16 pb-24 sm:px-10 sm:pt-20"
         >
           {/* Quiet Architectural Meta Bar */}
           <div

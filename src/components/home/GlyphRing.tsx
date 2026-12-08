@@ -23,7 +23,7 @@ export const STUDIO_RING_WORDS: readonly RingWordItem[] = [
   { label: 'WORK', href: '/work' },
   { label: 'STORE', href: '/store' },
   { label: 'TOOLS', href: '/tools' },
-  { label: 'GUIDES', href: '/blogs' },
+  { label: 'QR MAKER', href: '/tools/qr-maker' },
   { label: 'INQUIRY', href: '/inquiry' },
   { label: 'LIBRARY', href: '/account' },
 ];
@@ -185,6 +185,8 @@ export interface GlyphRingProps {
   band?: number;
   /** Pause animation loop when covered or off-stage (0% idle CPU/GPU). */
   active?: boolean;
+  /** Incrementing trigger to pulse the ring colors smoothly twice. */
+  breathTrigger?: number;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -195,6 +197,7 @@ export function GlyphRing({
   beam = 0.2,
   band = 2.4,
   active = true,
+  breathTrigger = 0,
   className,
   style,
 }: GlyphRingProps) {
@@ -203,6 +206,7 @@ export function GlyphRing({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const activeRef = useRef<boolean>(active);
   const wakeRenderRef = useRef<(() => void) | null>(null);
+  const breathStartRef = useRef<number>(-1);
 
   useEffect(() => {
     activeRef.current = active;
@@ -210,6 +214,13 @@ export function GlyphRing({
       wakeRenderRef.current?.();
     }
   }, [active]);
+
+  useEffect(() => {
+    if (breathTrigger > 0) {
+      breathStartRef.current = performance.now();
+      wakeRenderRef.current?.();
+    }
+  }, [breathTrigger]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -593,6 +604,13 @@ export function GlyphRing({
       const maxX = width + cullPad;
       const maxY = height + cullPad;
 
+      const BREATH_DURATION_MS = 900;
+      const breathElapsed =
+        breathStartRef.current >= 0 ? now - breathStartRef.current : -1;
+      if (breathElapsed >= BREATH_DURATION_MS) {
+        breathStartRef.current = -1;
+      }
+
       let deferredHover: { ring: RingTrack; word: PlacedWord } | null = null;
 
       for (let i = 0; i < rings.length; i++) {
@@ -604,6 +622,14 @@ export function GlyphRing({
         const ringAngle = ring.angle;
         const onRing =
           band > 0 ? 1 - smoothstep(0, band, Math.abs(ring.radius - ptrDist) / pitch) : 0;
+
+        let ringBreath = 0;
+        if (breathElapsed >= 0 && breathElapsed < BREATH_DURATION_MS) {
+          const staggerMs = i * 24;
+          const spanMs = Math.max(300, BREATH_DURATION_MS - rings.length * 24);
+          const u = Math.max(0, Math.min(1, (breathElapsed - staggerMs) / spanMs));
+          ringBreath = Math.pow(Math.sin(u * Math.PI * 2), 2);
+        }
 
         for (let w = 0; w < ring.words.length; w++) {
           const word = ring.words[w];
@@ -629,10 +655,11 @@ export function GlyphRing({
           const toBeam = angularDistanceTurns(midTheta, ptrAngle);
           const beamVal = beam > 0 ? 1 - smoothstep(0, beam, toBeam) : 0;
           const near = Math.min(1, Math.max(beamVal, onRing)) * hold;
+          const effectiveNear = Math.min(1, Math.max(near, ringBreath * 0.92));
 
-          const row = near > 0.58 ? 2 : near > 0.24 ? 1 : 0;
+          const row = effectiveNear > 0.58 ? 2 : effectiveNear > 0.24 ? 1 : 0;
           const sy = row * cellPx;
-          ctx.globalAlpha = (0.28 + 0.52 * near) * zoomAlpha;
+          ctx.globalAlpha = (0.28 + 0.56 * effectiveNear) * zoomAlpha;
 
           const chars = word.chars;
           for (let c = 0; c < chars.length; c++) {

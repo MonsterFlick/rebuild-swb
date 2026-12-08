@@ -25,17 +25,8 @@ interface DirectoryItem {
 
 const STUDIO_ITEMS: readonly DirectoryItem[] = [
   {
-    id: 'software',
-    index: '01',
-    word: 'Software',
-    href: '/store',
-    tag: 'STUDIO STORE · .EXE & .APK',
-    summary: 'Offline-first desktop installers, Android APKs, and business suites ready to deploy.',
-    highlight: 'Hotel MS · FieldOps · InvoiceDesk',
-  },
-  {
     id: 'website',
-    index: '02',
+    index: '01',
     word: 'Website',
     href: '/work',
     tag: 'CUSTOM BUILDS · WEB & SAAS',
@@ -43,35 +34,17 @@ const STUDIO_ITEMS: readonly DirectoryItem[] = [
     highlight: 'Next.js · Cloudflare Edge · 60fps',
   },
   {
-    id: 'books',
-    index: '03',
-    word: 'Books',
-    href: '/store?category=Ebook+%2F+PDF',
-    tag: 'PLAYBOOKS · DIGITAL PDF',
-    summary: 'Typeset engineering handbooks and system design manuals built in-house.',
-    highlight: 'Engineering Playbook v2.0 · Free',
-  },
-  {
-    id: 'guides',
-    index: '04',
-    word: 'Guides',
-    href: '/blogs?type=guide',
-    tag: 'ARCHITECTURE · BLUEPRINTS',
-    summary: 'Step-by-step production guides on Workers, Drizzle ORM, Supabase, and R2.',
-    highlight: 'Zero-Cost Edge Stack & Deep Dives',
-  },
-  {
     id: 'tools',
-    index: '05',
+    index: '02',
     word: 'Tools',
-    href: '/tools',
+    href: '/tools/qr-maker',
     tag: 'BROWSER UTILITIES · LOCAL',
     summary: 'Instant zero-login tools running 100% locally inside your browser tab.',
-    highlight: 'QR Code Maker · JSON Formatter',
+    highlight: 'QR Code Maker · PNG & Vector SVG',
   },
   {
     id: 'ai',
-    index: '06',
+    index: '03',
     word: 'AI Systems',
     href: '/work?category=AI',
     tag: 'AUTOMATION · STRUCTURED LLM',
@@ -79,17 +52,17 @@ const STUDIO_ITEMS: readonly DirectoryItem[] = [
     highlight: '99.2% Accuracy · Typed Zod Guard',
   },
   {
-    id: 'blogs',
-    index: '07',
-    word: 'Blogs',
-    href: '/blogs',
-    tag: 'STUDIO JOURNAL · NOTES',
-    summary: 'Weekly engineering notes, release changelogs, and design system dispatches.',
-    highlight: 'Written directly by the builders',
+    id: 'store',
+    index: '04',
+    word: 'Store',
+    href: '/store',
+    tag: 'STUDIO RELEASES · COMING SOON',
+    summary: 'Dedicated desktop and mobile software releases built by our studio.',
+    highlight: 'First production releases arriving soon',
   },
   {
     id: 'inquiry',
-    index: '08',
+    index: '05',
     word: 'Inquiry',
     href: '/inquiry',
     tag: 'START A PROJECT · 24H REPLY',
@@ -210,8 +183,8 @@ export function HeroBand() {
               Start a Project
               <ArrowRightIcon size={16} />
             </MagneticButton>
-            <StudioButton href="/store" variant="outline" size="lg">
-              Explore Store
+            <StudioButton href="/tools/qr-maker" variant="outline" size="lg">
+              Try QR Code Maker
             </StudioButton>
           </div>
         </div>

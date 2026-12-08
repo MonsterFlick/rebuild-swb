@@ -14,7 +14,6 @@ import { useCart } from '@/components/store/CartProvider';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import {
   ArrowRightIcon,
-  BookOpenIcon,
   CheckIcon,
   LayersIcon,
   MessageCircleIcon,
@@ -24,8 +23,8 @@ import {
   UserIcon,
 } from '@/components/icons';
 import { STORE_PRODUCTS } from '@/content/store/products';
-import { TOOLS_REGISTRY } from '@/tools/registry';
-import { ALL_BLOG_POSTS, ALL_WORK_CASES } from '@/content/_generated/manifest';
+import { getVisibleTools } from '@/tools/registry';
+import { ALL_WORK_CASES } from '@/content/_generated/manifest';
 import { PROJECT_TYPES } from '@/lib/validation/inquiry';
 import { BRAND } from '@/lib/brand';
 import { cn, formatInr } from '@/lib/utils';
@@ -41,13 +40,6 @@ interface SearchEntry {
   href: string;
   keywords: string;
 }
-
-const TOP_NAV_LINKS = [
-  { label: 'Work', href: '/work' },
-  { label: 'Store', href: '/store' },
-  { label: 'Tools', href: '/tools' },
-  { label: 'Guides', href: '/blogs' },
-] as const;
 
 const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
   {
@@ -71,20 +63,11 @@ const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
   {
     id: 'page-store',
     title: 'SoWeBuild Store',
-    subtitle: 'Desktop apps, Android apps & engineering playbooks',
+    subtitle: 'Studio software releases & digital tools (coming soon)',
     badge: 'STORE',
     group: 'products',
     href: '/store',
-    keywords: 'store software download desktop android apps books playbook',
-  },
-  {
-    id: 'page-books',
-    title: 'Books & Playbooks',
-    subtitle: 'Typeset engineering handbooks & system design PDFs',
-    badge: 'BOOKS',
-    group: 'products',
-    href: '/store?category=Books+%26+Playbooks',
-    keywords: 'books playbook ebook pdf manual handbook',
+    keywords: 'store software download desktop android apps',
   },
   {
     id: 'page-tools',
@@ -93,16 +76,7 @@ const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
     badge: 'TOOLS',
     group: 'resources',
     href: '/tools',
-    keywords: 'tools utilities free browser local qr json',
-  },
-  {
-    id: 'page-guides',
-    title: 'Blogs & Guides',
-    subtitle: 'Engineering deep dives & architecture blueprints',
-    badge: 'GUIDES',
-    group: 'resources',
-    href: '/blogs',
-    keywords: 'blogs guides articles nextjs cloudflare workers supabase',
+    keywords: 'tools utilities free browser local qr code maker',
   },
 ];
 
@@ -126,7 +100,7 @@ const ALL_SEARCH_ENTRIES: SearchEntry[] = [
     href: `/store/${p.slug}`,
     keywords: `${p.title} ${p.tagline} ${p.category} ${p.platforms.join(' ')} ${p.accentLabel}`.toLowerCase(),
   })),
-  ...TOOLS_REGISTRY.map((t) => ({
+  ...getVisibleTools().map((t) => ({
     id: `tool-${t.slug}`,
     title: t.name,
     subtitle: t.shortDescription,
@@ -134,15 +108,6 @@ const ALL_SEARCH_ENTRIES: SearchEntry[] = [
     group: 'resources' as const,
     href: `/tools/${t.slug}`,
     keywords: `${t.name} ${t.shortDescription} ${t.category} ${t.keywords.join(' ')}`.toLowerCase(),
-  })),
-  ...ALL_BLOG_POSTS.filter((post) => !post.draft).map((post) => ({
-    id: `blog-${post.slug}`,
-    title: post.title,
-    subtitle: `${post.readingTime} · ${post.description}`,
-    badge: post.type === 'guide' ? 'GUIDE' : 'BLOG',
-    group: 'resources' as const,
-    href: `/blogs/${post.slug}`,
-    keywords: `${post.title} ${post.description} ${post.tags.join(' ')}`.toLowerCase(),
   })),
 ];
 
@@ -152,11 +117,11 @@ const DIRECTORY_GROUPS = [
     items: STATIC_SEARCH_ENTRIES.filter((e) => e.group === 'hire'),
   },
   {
-    title: 'Apps & Books',
+    title: 'Store',
     items: STATIC_SEARCH_ENTRIES.filter((e) => e.group === 'products'),
   },
   {
-    title: 'Free Tools & Guides',
+    title: 'Free Tools',
     items: STATIC_SEARCH_ENTRIES.filter((e) => e.group === 'resources'),
   },
 ] as const;
@@ -242,6 +207,27 @@ function DockBarContent({
 
   const dockItems: ReactionDockItem[] = [
     {
+      label: 'Home',
+      active: !isExpanded && isRouteActive('/'),
+      onClick: () => {
+        collapse();
+        router.push('/');
+      },
+      icon: (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/brand/logos/sowebuild-symbol.svg"
+          alt=""
+          width={18}
+          height={18}
+          className={cn(
+            'h-[18px] w-[18px] transition-transform duration-200',
+            !isExpanded && isRouteActive('/') && 'brightness-0 invert'
+          )}
+        />
+      ),
+    },
+    {
       label: 'Work',
       active: !isExpanded && isRouteActive('/work'),
       onClick: () => {
@@ -268,36 +254,6 @@ function DockBarContent({
         router.push('/tools');
       },
       icon: <SlidersIcon size={16} />,
-    },
-    {
-      label: 'Home',
-      active: !isExpanded && isRouteActive('/'),
-      onClick: () => {
-        collapse();
-        router.push('/');
-      },
-      icon: (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src="/brand/logos/sowebuild-symbol.svg"
-          alt=""
-          width={18}
-          height={18}
-          className={cn(
-            'h-[18px] w-[18px] transition-transform duration-200',
-            !isExpanded && isRouteActive('/') && 'brightness-0 invert'
-          )}
-        />
-      ),
-    },
-    {
-      label: 'Guides',
-      active: !isExpanded && isRouteActive('/blogs'),
-      onClick: () => {
-        collapse();
-        router.push('/blogs');
-      },
-      icon: <BookOpenIcon size={16} />,
     },
     {
       label: 'Search',
@@ -499,7 +455,7 @@ function DockExpandedPanel({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Jump to work, apps, books, tools, guides..."
+              placeholder="Jump to work, store, QR code maker, inquiry..."
               className="h-10 w-full rounded-[14px] border border-hairline bg-pure pr-12 pl-10 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
             />
             <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-hairline bg-alabaster px-1.5 py-0.5 font-mono text-[9px] font-bold text-muted">
@@ -546,8 +502,8 @@ function DockExpandedPanel({
               <div className="rounded-[14px] border border-hairline bg-pure p-6 text-center">
                 <p className="text-sm font-semibold text-ink">No matching results</p>
                 <p className="mt-1 text-xs text-muted">
-                  Try searching for &ldquo;QR&rdquo;, &ldquo;Hotel&rdquo;, &ldquo;Playbook&rdquo;,
-                  &ldquo;Work&rdquo;, or &ldquo;Guide&rdquo;.
+                  Try searching for &ldquo;QR&rdquo;, &ldquo;FertiSure&rdquo;, &ldquo;Work&rdquo;,
+                  or &ldquo;Inquiry&rdquo;.
                 </p>
               </div>
             ) : (
@@ -626,7 +582,7 @@ function DockExpandedPanel({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
+                  placeholder="Om Thakur"
                   className="h-9 rounded-[12px] border border-hairline bg-pure px-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:outline-none"
                 />
                 <input
@@ -634,7 +590,7 @@ function DockExpandedPanel({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
+                  placeholder="omthakur2366@gmail.com"
                   className="h-9 rounded-[12px] border border-hairline bg-pure px-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:outline-none"
                 />
               </div>
@@ -692,7 +648,6 @@ function DockExpandedPanel({
 }
 
 export function StudioHeader({ userEmail: initialUserEmail }: { userEmail?: string | null }) {
-  const pathname = usePathname();
   const { count, setDrawerOpen } = useCart();
   const [panelMode, setPanelMode] = React.useState<DockPanelMode>('search');
   const [userEmail, setUserEmail] = React.useState<string | null>(initialUserEmail ?? null);
@@ -724,100 +679,8 @@ export function StudioHeader({ userEmail: initialUserEmail }: { userEmail?: stri
     };
   }, []);
 
-  const isRouteActive = React.useCallback(
-    (href: string) => pathname === href || pathname.startsWith(`${href}/`),
-    [pathname]
-  );
-
   return (
-    <>
-      {/* Quiet Persistent Top Bar for Immediate Orientation */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-hairline bg-[rgba(250,248,245,0.86)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="inline-flex shrink-0 items-center" aria-label="SoWeBuild Home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/logos/sowebuild-logo-light.svg"
-              alt="SoWeBuild"
-              width={132}
-              height={22}
-              className="h-[22px] w-auto"
-            />
-          </Link>
-
-          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
-            {TOP_NAV_LINKS.map((link) => {
-              const active = isRouteActive(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  data-cursor="interactive"
-                  className={cn(
-                    'inline-flex items-center gap-1.5 font-sans text-sm font-medium transition-colors',
-                    active ? 'font-semibold text-ink' : 'text-charcoal hover:text-ink'
-                  )}
-                >
-                  {active && <span className="h-1.5 w-1.5 rounded-full bg-brand" />}
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => openSearchRef.current?.()}
-              data-cursor="interactive"
-              aria-label="Open Search and Studio Directory"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-pure px-2.5 font-mono text-[11px] font-semibold text-charcoal transition-colors hover:border-brand/50 hover:text-ink"
-            >
-              <SearchIcon size={14} className="text-brand-deep" />
-              <span className="hidden sm:inline">Explore</span>
-              <kbd className="hidden rounded border border-hairline bg-alabaster px-1 py-0.5 text-[9px] text-muted lg:inline">
-                ⌘K
-              </kbd>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              data-cursor="interactive"
-              aria-label="Open Cart"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-pure px-2.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-brand/50"
-            >
-              <ShoppingBagIcon size={14} className="text-brand-deep" />
-              {count > 0 && (
-                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-pure">
-                  {count}
-                </span>
-              )}
-            </button>
-
-            <Link
-              href={userEmail ? '/account' : '/auth/signin'}
-              data-cursor="interactive"
-              className="hidden h-8 items-center gap-1 rounded-full border border-hairline bg-pure px-2.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-brand/50 sm:inline-flex"
-            >
-              <UserIcon size={14} className="text-brand-deep" />
-              <span>{userEmail ? 'Library' : 'Sign in'}</span>
-            </Link>
-
-            <Link
-              href="/inquiry"
-              data-cursor="interactive"
-              className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-ink px-3.5 font-sans text-xs font-semibold text-alabaster transition-colors hover:bg-brand-deep"
-            >
-              <span>Start a Project</span>
-              <ArrowRightIcon size={14} className="hidden sm:inline" />
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Bottom Floating Dock (5-Way Wayfinder + Explore & Quick Inquiry Drawer) */}
-      <nav aria-label="Primary studio dock">
+    <nav aria-label="Primary studio dock">
         <ExpandableDock
           collapsedWidth="min(92vw, 356px)"
           expandedWidth="min(92vw, 600px)"
@@ -844,6 +707,5 @@ export function StudioHeader({ userEmail: initialUserEmail }: { userEmail?: stri
           />
         </ExpandableDock>
       </nav>
-    </>
   );
 }

@@ -25,7 +25,7 @@ export const inquirySchema = z.object({
   email: z.string().trim().email('Please enter a valid email address.').max(180),
   phone: z.string().trim().max(40).optional().or(z.literal('')),
   projectType: z.enum(PROJECT_TYPES),
-  budgetRange: z.enum(BUDGET_RANGES),
+  budgetRange: z.enum(BUDGET_RANGES).optional().default('Not sure yet'),
   timeline: z.enum(TIMELINES),
   brief: z
     .string()

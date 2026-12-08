@@ -10,12 +10,26 @@ import {
 
 export type { BlogPostMeta, WorkCaseMeta };
 
+const WORK_DISPLAY_ORDER = new Map<string, number>([
+  ['fertisure', 0],
+  ['alphatech-nutrition', 1],
+]);
+
+function sortWorkCases(cases: WorkCaseMeta[]): WorkCaseMeta[] {
+  return [...cases].sort((a, b) => {
+    const rankA = WORK_DISPLAY_ORDER.get(a.slug) ?? 999;
+    const rankB = WORK_DISPLAY_ORDER.get(b.slug) ?? 999;
+    if (rankA !== rankB) return rankA - rankB;
+    return a.title.localeCompare(b.title);
+  });
+}
+
 export function getWorkCases(): WorkCaseMeta[] {
-  return ALL_WORK_CASES;
+  return sortWorkCases(ALL_WORK_CASES);
 }
 
 export function getFeaturedWorkCases(): WorkCaseMeta[] {
-  return ALL_WORK_CASES.filter((item) => item.featured).slice(0, 3);
+  return sortWorkCases(ALL_WORK_CASES.filter((item) => item.featured)).slice(0, 3);
 }
 
 export function getWorkCaseBySlug(slug: string): WorkCaseMeta | undefined {

@@ -7,6 +7,7 @@ export interface ToolDefinition {
   category: ToolCategory;
   keywords: string[];
   badge?: 'Popular' | 'New';
+  hidden?: boolean;
   iconKey: string;
   steps: { title: string; detail: string }[];
   faq: { q: string; a: string }[];
@@ -61,35 +62,12 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     ],
   },
   {
-    slug: 'json-formatter',
-    name: 'JSON Formatter & Validator',
-    shortDescription: 'Format, validate, sort keys, and minify JSON locally in your browser.',
-    category: 'Developer',
-    keywords: ['json', 'formatter', 'validator', 'minify', 'pretty print', 'developer'],
-    badge: 'New',
-    iconKey: 'code',
-    steps: [
-      { title: 'Paste JSON', detail: 'Drop raw API payloads or config blobs into the editor pane.' },
-      { title: 'Format or Minify', detail: 'Pretty-print with 2 or 4 spaces, sort keys, or compact.' },
-      { title: 'Copy Clean Output', detail: 'One-click copy with instant syntax diagnostics if malformed.' },
-    ],
-    faq: [
-      {
-        q: 'Is it safe to paste sensitive API responses here?',
-        a: 'Yes. Parsing and formatting run entirely in your browser tab with zero network requests.',
-      },
-      {
-        q: 'Does key sorting modify nested arrays?',
-        a: 'No. Recursive key sorting orders object keys alphabetically while preserving exact array element order.',
-      },
-    ],
-  },
-  {
     slug: 'social-preview',
     name: 'Social Media Preview & Safe Area Studio',
     shortDescription:
       'Preview Instagram, Facebook, YouTube, LinkedIn, X, TikTok & Pinterest posts with safe-area overlays and transparent PNG guides.',
     category: 'Media',
+    hidden: true,
     keywords: [
       'Instagram grid planner',
       'Instagram post preview',
@@ -145,6 +123,10 @@ export const TOOL_CATEGORIES: readonly ('All' | ToolCategory)[] = [
   'Text',
   'Media',
 ];
+
+export function getVisibleTools(): ToolDefinition[] {
+  return TOOLS_REGISTRY.filter((tool) => !tool.hidden);
+}
 
 export function getToolBySlug(slug: string): ToolDefinition | undefined {
   return TOOLS_REGISTRY.find((tool) => tool.slug === slug);

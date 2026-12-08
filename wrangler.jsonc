@@ -10,5 +10,9 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "routes": [
+    { "pattern": "sowebuild.in", "custom_domain": true },
+    { "pattern": "www.sowebuild.in/*", "zone_name": "sowebuild.in" }
+  ]
 }

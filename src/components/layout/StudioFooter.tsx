@@ -98,16 +98,6 @@ export function StudioFooter() {
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-alabaster/75">
                 <li>
-                  <Link href="/blogs" className="transition-colors hover:text-alabaster">
-                    Blogs &amp; Guides
-                  </Link>
-                </li>
-                <li>
-                  <a href="/rss.xml" className="transition-colors hover:text-alabaster">
-                    RSS Feed
-                  </a>
-                </li>
-                <li>
                   <a href="/sitemap.xml" className="transition-colors hover:text-alabaster">
                     Sitemap
                   </a>

@@ -11,9 +11,11 @@ export async function dispatchInquiryNotification(inquiry: InquiryPayload, inqui
     `Email: ${inquiry.email}`,
     inquiry.phone ? `Phone/WhatsApp: ${inquiry.phone}` : null,
     `Type: ${inquiry.projectType}`,
-    `Budget: ${inquiry.budgetRange}`,
+    inquiry.budgetRange && inquiry.budgetRange !== 'Not sure yet'
+      ? `Budget: ${inquiry.budgetRange}`
+      : null,
     `Timeline: ${inquiry.timeline}`,
-    `Brief: ${inquiry.brief.slice(0, 600)}`,
+    `Brief: ${inquiry.brief.slice(0, 1200)}`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -23,7 +25,26 @@ export async function dispatchInquiryNotification(inquiry: InquiryPayload, inqui
     const isTelegram = env.NOTIFY_WEBHOOK_URL.includes('api.telegram.org');
 
     const body = isDiscord
-      ? JSON.stringify({ content: `\`\`\`\n${summaryLines}\n\`\`\`` })
+      ? JSON.stringify({
+          username: 'SoWeBuild Inquiries',
+          embeds: [
+            {
+              title: `New Project Inquiry · ${inquiry.projectType}`,
+              color: 0x7c3aed,
+              fields: [
+                { name: 'Name', value: inquiry.name, inline: true },
+                { name: 'Email', value: inquiry.email, inline: true },
+                ...(inquiry.phone
+                  ? [{ name: 'Phone / WhatsApp', value: inquiry.phone, inline: true }]
+                  : []),
+                { name: 'Timeline', value: inquiry.timeline, inline: true },
+                { name: 'Brief', value: inquiry.brief.slice(0, 1024), inline: false },
+              ],
+              footer: { text: `Ref #${inquiryId.slice(0, 8)}` },
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        })
       : isTelegram
         ? JSON.stringify({ text: summaryLines })
         : JSON.stringify({ text: summaryLines, inquiryId, inquiry });
@@ -33,7 +54,13 @@ export async function dispatchInquiryNotification(inquiry: InquiryPayload, inqui
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body,
-      }).catch((err) => console.error('[INQUIRY WEBHOOK ERROR]', err))
+      })
+        .then((res) => {
+          if (!res.ok) {
+            console.error('[INQUIRY WEBHOOK HTTP ERROR]', res.status, res.statusText);
+          }
+        })
+        .catch((err) => console.error('[INQUIRY WEBHOOK ERROR]', err))
     );
   }
 

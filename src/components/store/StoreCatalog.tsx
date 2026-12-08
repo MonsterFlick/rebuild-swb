@@ -74,6 +74,39 @@ export function StoreCatalog({ products }: { products: StoreProduct[] }) {
     });
   }, [products, pricingFilter, category, query]);
 
+  if (products.length === 0) {
+    return (
+      <div className="rounded-[24px] border border-hairline bg-pure p-10 text-center shadow-[var(--shadow-subtle)] sm:p-14">
+        <span className="inline-flex rounded-full border border-hairline bg-lilac px-3 py-1 font-mono text-[10px] font-bold tracking-[0.12em] text-brand-deep uppercase">
+          RELEASES IN PROGRESS
+        </span>
+        <h2 className="mt-4 font-sans text-2xl font-extrabold tracking-[-0.02em] text-ink">
+          Studio Store releases are coming soon.
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-charcoal">
+          Our first production software releases are currently being packaged. In the meantime, try
+          our free QR Code Maker or start a custom project.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/tools/qr-maker"
+            data-cursor="interactive"
+            className="inline-flex items-center justify-center rounded-full bg-brand-deep px-5 py-2.5 text-sm font-semibold text-pure transition-colors hover:bg-brand"
+          >
+            Open QR Code Maker
+          </Link>
+          <Link
+            href="/inquiry"
+            data-cursor="interactive"
+            className="inline-flex items-center justify-center rounded-full border border-hairline bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-brand/50"
+          >
+            Start a Project
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

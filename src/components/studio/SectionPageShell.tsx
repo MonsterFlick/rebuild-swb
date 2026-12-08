@@ -55,30 +55,16 @@ const INTENT_ROUTES: Record<
   },
   '/tools': {
     prev: {
-      path: '/blogs',
-      index: '04',
-      label: 'Guides',
-      tagline: 'Read architecture notes behind our tools',
+      path: '/work',
+      index: '01',
+      label: 'Selected Work',
+      tagline: 'Inspect shipped websites & production software',
     },
     next: {
       path: '/inquiry',
       index: 'CTA',
       label: 'Build a Custom Tool',
       tagline: 'Need an internal web tool or automation? Start a project.',
-    },
-  },
-  '/blogs': {
-    prev: {
-      path: '/tools',
-      index: '03',
-      label: 'Free Tools',
-      tagline: 'Instant local browser utilities',
-    },
-    next: {
-      path: '/inquiry',
-      index: 'CTA',
-      label: 'Work With Us',
-      tagline: 'Need help shipping this in production? Send a brief.',
     },
   },
   '/inquiry': {

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { publicEnv } from '@/env';
-import { getPublishedBlogs, getWorkCases } from '@/lib/content';
+import { getWorkCases } from '@/lib/content';
 import { STORE_PRODUCTS } from '@/content/store/products';
-import { TOOLS_REGISTRY } from '@/tools/registry';
+import { getVisibleTools } from '@/tools/registry';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
@@ -13,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/work',
     '/store',
     '/tools',
-    '/blogs',
     '/inquiry',
     '/legal/privacy',
     '/legal/terms',
@@ -21,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: now,
-    changeFrequency: path === '' || path === '/blogs' ? 'weekly' : 'monthly',
+    changeFrequency: path === '' ? 'weekly' : 'monthly',
     priority: path === '' ? 1 : 0.8,
   }));
 
@@ -39,19 +38,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  const toolRoutes: MetadataRoute.Sitemap = TOOLS_REGISTRY.map((tool) => ({
+  const toolRoutes: MetadataRoute.Sitemap = getVisibleTools().map((tool) => ({
     url: `${baseUrl}/tools/${tool.slug}`,
     lastModified: now,
     changeFrequency: 'monthly',
     priority: 0.85,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = getPublishedBlogs(false).map((post) => ({
-    url: `${baseUrl}/blogs/${post.slug}`,
-    lastModified: new Date(post.updatedAt || post.publishedAt),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }));
-
-  return [...staticRoutes, ...workRoutes, ...storeRoutes, ...toolRoutes, ...blogRoutes];
+  return [...staticRoutes, ...workRoutes, ...storeRoutes, ...toolRoutes];
 }

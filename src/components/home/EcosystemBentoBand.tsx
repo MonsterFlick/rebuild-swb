@@ -4,35 +4,35 @@ import * as React from 'react';
 import Link from 'next/link';
 import { BentoCard, EyebrowPill } from '@/components/studio/Surfaces';
 import { SplitHeadline } from '@/components/studio/SplitHeadline';
-import { ArrowRightIcon, BookOpenIcon, MonitorIcon, SlidersIcon } from '@/components/icons';
+import { ArrowRightIcon, LayersIcon, MonitorIcon, SlidersIcon } from '@/components/icons';
 
 const ECOSYSTEM_PILLARS = [
   {
-    eyebrow: 'SOWEBUILD STORE',
-    title: 'Software & Releases',
-    description:
-      'Downloadable desktop applications, business systems, and digital releases built in-house.',
-    cta: 'Open Store',
-    href: '/store',
-    icon: MonitorIcon,
-  },
-  {
     eyebrow: 'BROWSER TOOLS',
-    title: 'Instant Local Tools',
+    title: 'QR Code Maker',
     description:
-      'Fast, free utilities that run 100% locally inside your browser with zero sign-up required.',
-    cta: 'Open Tools',
-    href: '/tools',
+      'Create custom QR codes with templates, logos, icons, frames, and crisp PNG/SVG downloads locally in your browser.',
+    cta: 'Launch QR Maker',
+    href: '/tools/qr-maker',
     icon: SlidersIcon,
   },
   {
-    eyebrow: 'BOOKS & GUIDES',
-    title: 'Playbooks & Guides',
+    eyebrow: 'SELECTED WORK',
+    title: 'Web & Software Builds',
     description:
-      'Practical engineering guides, technical books, and production notes written by our builders.',
-    cta: 'Explore Guides',
-    href: '/blogs',
-    icon: BookOpenIcon,
+      'Custom Next.js platforms, SaaS dashboards, and production software engineered from Mumbai.',
+    cta: 'View Work',
+    href: '/work',
+    icon: LayersIcon,
+  },
+  {
+    eyebrow: 'SOWEBUILD STORE',
+    title: 'Releases Coming Soon',
+    description:
+      'Our upcoming desktop applications and studio software packages are currently in final packaging.',
+    cta: 'Open Store',
+    href: '/store',
+    icon: MonitorIcon,
   },
 ] as const;
 
@@ -45,7 +45,7 @@ export function EcosystemBentoBand() {
           <SplitHeadline
             as="h2"
             size="section"
-            line1="Software, tools &amp; books."
+            line1="Tools, systems &amp; products."
             line2="Built alongside our client work."
             className="mt-4"
           />
