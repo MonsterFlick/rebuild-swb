@@ -120,7 +120,7 @@ export default function FounderPage() {
       eyebrow="MEET THE FOUNDER · MUMBAI, INDIA"
       brandWords={['Om', 'Thakur']}
       highlightWords={['Software', 'Engineer']}
-      description="Software Engineer at Krishora Technologies and Founder of SoWeBuild — building fast web apps, edge infrastructure, and resilient backend systems."
+      description="Software Engineer at Krishora Technologies and Founder of SoWeBuild, building fast web apps, edge infrastructure, and resilient backend systems."
     >
       <script
         type="application/ld+json"
