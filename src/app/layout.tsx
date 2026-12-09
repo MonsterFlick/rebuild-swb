@@ -8,6 +8,7 @@ import { CartProvider } from '@/components/store/CartProvider';
 import { CartDrawer } from '@/components/store/CartDrawer';
 import { StudioHeader } from '@/components/layout/StudioHeader';
 import { StudioFooter } from '@/components/layout/StudioFooter';
+import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat';
 import { BRAND } from '@/lib/brand';
 import { publicEnv } from '@/env';
 import './globals.css';
@@ -114,6 +115,7 @@ export default function RootLayout({
               <StudioHeader />
               <main className="flex-1">{children}</main>
               <StudioFooter />
+              <WhatsAppFloat />
               <CartDrawer />
             </CartProvider>
           </SmoothScrollProvider>
