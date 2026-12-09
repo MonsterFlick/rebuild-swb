@@ -27,6 +27,7 @@ import { getVisibleTools } from '@/tools/registry';
 import { ALL_WORK_CASES } from '@/content/_generated/manifest';
 import { PROJECT_TYPES } from '@/lib/validation/inquiry';
 import { BRAND } from '@/lib/brand';
+import { pushDataLayerEvent } from '@/lib/analytics';
 import { cn, formatInr } from '@/lib/utils';
 
 type DockPanelMode = 'search' | 'inquiry';
@@ -373,6 +374,10 @@ function DockExpandedPanel({
         setInquiryError(data.error || 'Could not send inquiry. Please try again.');
         return;
       }
+      pushDataLayerEvent('inquiry_submitted', {
+        source: 'dock_quick_inquiry',
+        project_type: projectType,
+      });
       setInquirySuccess(true);
       setName('');
       setEmail('');

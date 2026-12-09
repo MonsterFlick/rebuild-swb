@@ -12,6 +12,7 @@ import { MagneticButton } from '@/components/studio/StudioButton';
 import { ArrowRightIcon, CheckIcon, CopyIcon } from '@/components/icons';
 import { BRAND } from '@/lib/brand';
 import { publicEnv } from '@/env';
+import { pushDataLayerEvent } from '@/lib/analytics';
 
 declare global {
   interface Window {
@@ -96,6 +97,10 @@ export function InquiryForm({ referenceSlug }: { referenceSlug?: string }) {
         return;
       }
 
+      pushDataLayerEvent('inquiry_submitted', {
+        source: 'inquiry_page',
+        project_type: projectType,
+      });
       setSubmittedId(data.id || 'confirmed');
     } catch {
       setError('Network error while sending brief. Please try again or reach out on WhatsApp.');
