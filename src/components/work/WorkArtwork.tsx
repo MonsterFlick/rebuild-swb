@@ -8,6 +8,18 @@ interface WorkArtworkProps {
   className?: string;
 }
 
+function isElementTreeVisible(el: HTMLElement): boolean {
+  let node: HTMLElement | null = el;
+  while (node && node !== document.body) {
+    const style = window.getComputedStyle(node);
+    if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) < 0.25) {
+      return false;
+    }
+    node = node.parentElement;
+  }
+  return true;
+}
+
 function LazyWorkVideo({
   src,
   poster,
@@ -21,33 +33,56 @@ function LazyWorkVideo({
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
   const [shouldLoad, setShouldLoad] = React.useState(false);
 
+  const tryActivateVideo = React.useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (isElementTreeVisible(el)) {
+      setShouldLoad(true);
+    }
+  }, []);
+
   React.useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setShouldLoad(true);
       return;
     }
 
+    let inView = false;
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        if (entry.isIntersecting) {
+        inView = entry.isIntersecting;
+        if (inView && isElementTreeVisible(el)) {
           setShouldLoad(true);
           videoRef.current?.play().catch(() => {});
         } else {
           videoRef.current?.pause();
         }
       },
-      { rootMargin: '200px 0px', threshold: 0.05 }
+      { rootMargin: '120px 0px', threshold: 0.1 }
     );
 
+    const onScrollCheck = () => {
+      if (inView && isElementTreeVisible(el)) {
+        setShouldLoad(true);
+      }
+    };
+
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', onScrollCheck, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScrollCheck);
+    };
   }, []);
 
   return (
-    <div ref={containerRef} className={cn('relative h-full w-full overflow-hidden', className)}>
+    <div
+      ref={containerRef}
+      onPointerEnter={tryActivateVideo}
+      className={cn('relative h-full w-full overflow-hidden', className)}
+    >
       {shouldLoad ? (
         <video
           ref={videoRef}
@@ -57,15 +92,25 @@ function LazyWorkVideo({
           loop
           muted
           playsInline
-          preload="none"
+          preload="metadata"
           className="h-full w-full object-cover object-top"
-        />
+        >
+          <track
+            kind="captions"
+            src="data:text/vtt;charset=utf-8,WEBVTT"
+            label="Silent UI preview"
+            default
+          />
+        </video>
       ) : (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img
           src={poster}
           alt=""
+          width={760}
+          height={425}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover object-top"
         />
       )}
@@ -82,7 +127,7 @@ export function WorkArtwork({ variant, className }: WorkArtworkProps) {
     return (
       <LazyWorkVideo
         src="/media/work/fertisure-scroll.mp4"
-        poster="/media/work/fertisure-poster.png"
+        poster="/media/work/fertisure-poster.webp"
         className={cn('bg-alabaster', className)}
       />
     );
@@ -92,7 +137,7 @@ export function WorkArtwork({ variant, className }: WorkArtworkProps) {
     return (
       <LazyWorkVideo
         src="/media/work/alphatech-nutrition-scroll.mp4"
-        poster="/media/work/alphatech-nutrition-poster.png"
+        poster="/media/work/alphatech-nutrition-poster.webp"
         className={cn('bg-ink', className)}
       />
     );

@@ -519,17 +519,8 @@ export function GlyphRing({
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    const render = () => {
-      frameId = 0;
-      if (!shouldRun() || !atlas) return;
-      frameId = requestAnimationFrame(render);
-
-      const now = performance.now();
-      let dt = (now - lastT) / 1000;
-      lastT = now;
-      if (!isFinite(dt) || dt < 0) dt = 0;
-      if (dt > 0.05) dt = 0.05;
-
+    const renderFrame = (dt: number, now: number) => {
+      if (!atlas) return;
       const motionScale = reducedMotion ? 0.25 : 1;
       ambientTime += dt * motionScale;
 
@@ -777,6 +768,24 @@ export function GlyphRing({
       ctx.globalAlpha = 1;
     };
 
+    const render = () => {
+      frameId = 0;
+      if (!shouldRun() || !atlas) return;
+      frameId = requestAnimationFrame(render);
+
+      const now = performance.now();
+      let dt = (now - lastT) / 1000;
+      lastT = now;
+      if (!isFinite(dt) || dt < 0) dt = 0;
+      if (dt > 0.05) dt = 0.05;
+
+      renderFrame(dt, now);
+    };
+
+    // Draw one crisp static frame on initial mount so the ring is visible with 0% idle rAF CPU
+    if (!shouldRun()) {
+      renderFrame(0, performance.now());
+    }
     wakeRender();
 
     return () => {

@@ -22,50 +22,40 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
   const nextSectionRef = React.useRef<HTMLDivElement | null>(null);
   const progressBarRef = React.useRef<HTMLDivElement | null>(null);
   const overlayLayerRef = React.useRef<HTMLDivElement | null>(null);
-  const [ringActive, setRingActive] = React.useState(true);
+  const [ringActive, setRingActive] = React.useState(false);
   const [ringBreathCount, setRingBreathCount] = React.useState(0);
   const currentPhaseRef = React.useRef<'intro' | 'ring' | 'next'>('intro');
+  const ringActiveRef = React.useRef(false);
 
   useGSAP(
     () => {
-      // 1. Opening entrance choreography for SoWeBuild wordmark + minimal SEO copy
+      // 1. Opening entrance choreography (keep LCP copy immediately visible at opacity: 1)
       const introTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
       introTl
         .fromTo(
-          '[data-aww-meta]',
-          { opacity: 0, y: -10 },
-          { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }
-        )
-        .fromTo(
           '[data-aww-char]',
-          { yPercent: 118, rotateZ: 2.5 },
-          { yPercent: 0, rotateZ: 0, duration: 1.05, stagger: 0.036 },
-          0.12
+          { yPercent: 100 },
+          { yPercent: 0, duration: 0.65, stagger: 0.02 },
+          0
         )
         .fromTo(
           '[data-aww-dot]',
-          { scale: 0, yPercent: 40 },
-          { scale: 1, yPercent: 0, duration: 0.75, ease: 'back.out(2.2)' },
-          0.56
+          { scale: 0 },
+          { scale: 1, duration: 0.45, ease: 'back.out(2)' },
+          0.25
         )
         .fromTo(
           '[data-aww-rule]',
           { scaleX: 0 },
-          { scaleX: 1, duration: 0.9, ease: 'power3.inOut' },
-          0.42
+          { scaleX: 1, duration: 0.55, ease: 'power3.inOut' },
+          0.15
         )
         .fromTo(
           '[data-aww-line]',
-          { yPercent: 115, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.1 },
-          0.55
-        )
-        .fromTo(
-          '[data-aww-cue]',
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-          0.95
+          { y: 10 },
+          { y: 0, duration: 0.45, stagger: 0.06 },
+          0.05
         );
 
       gsap.fromTo(
@@ -126,10 +116,15 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
         if (introLayerRef.current) {
           introLayerRef.current.style.pointerEvents = nextPhase === 'intro' ? 'auto' : 'none';
         }
-        setRingActive(nextPhase !== 'next');
         if (nextPhase === 'ring') {
           setRingBreathCount((c) => c + 1);
         }
+      };
+
+      const setRingLoopActive = (shouldRun: boolean) => {
+        if (ringActiveRef.current === shouldRun) return;
+        ringActiveRef.current = shouldRun;
+        setRingActive(shouldRun);
       };
 
       const scrollTl = gsap.timeline({
@@ -141,6 +136,7 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
           anticipatePin: 1,
           scrub: 0.4,
           onUpdate: (self) => {
+            setRingLoopActive(self.progress >= 0.06 && self.progress < 0.9);
             if (self.progress >= 0.68) {
               applyPhaseDom('next');
             } else if (self.progress >= 0.24) {
