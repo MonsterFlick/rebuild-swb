@@ -10,6 +10,7 @@ const URL_LIST = [
   `https://${HOST}/work/alphatech-nutrition`,
   `https://${HOST}/tools`,
   `https://${HOST}/tools/qr-maker`,
+  `https://${HOST}/tools/whatsapp-link-generator`,
   `https://${HOST}/store`,
   `https://${HOST}/inquiry`,
 ];

@@ -399,6 +399,8 @@ export function StudioIconByKey({
       return <LayersIcon {...props} />;
     case 'sliders':
       return <SlidersIcon {...props} />;
+    case 'message':
+      return <MessageCircleIcon {...props} />;
     default:
       return <SparklesIcon {...props} />;
   }

@@ -62,6 +62,47 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     ],
   },
   {
+    slug: 'whatsapp-link-generator',
+    name: 'WhatsApp Link & Message Generator',
+    shortDescription:
+      'Create wa.me links with formatted pre-filled messages, live chat preview, website button code, and an instant QR code.',
+    category: 'Generators',
+    keywords: [
+      'whatsapp link generator',
+      'wa.me link generator',
+      'whatsapp pre-filled message',
+      'whatsapp qr code',
+      'whatsapp button html',
+      'whatsapp message formatter',
+    ],
+    badge: 'New',
+    iconKey: 'message',
+    steps: [
+      {
+        title: 'Enter Number & Format Message',
+        detail: 'Pick your country code, type your WhatsApp number, and style text with bold, italic, strikethrough, monospace, or lists.',
+      },
+      {
+        title: 'Preview Chat & Copy Link',
+        detail: 'Check the live WhatsApp chat preview and copy your short wa.me link or website button snippet.',
+      },
+      {
+        title: 'Download Instant QR Code',
+        detail: 'Export a crisp PNG or SVG QR code for packaging, store counters, flyers, or social bios.',
+      },
+    ],
+    faq: [
+      {
+        q: 'Does my phone number or message get sent to a server?',
+        a: 'No. Your wa.me link, formatted preview, HTML/React button code, and QR code are generated 100% locally in your browser.',
+      },
+      {
+        q: 'Which WhatsApp text formatting styles work inside wa.me links?',
+        a: 'Bold (*text*), italic (_text_), strikethrough (~text~), monospace (`text`), bullet lists (- item), and block quotes (> text) all render natively in WhatsApp.',
+      },
+    ],
+  },
+  {
     slug: 'social-preview',
     name: 'Social Media Preview & Safe Area Studio',
     shortDescription:

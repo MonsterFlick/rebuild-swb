@@ -12,6 +12,11 @@ import {
 } from '@/tools/qr-utils';
 import { renderQrCardToSvg } from '@/tools/qr-renderer';
 import {
+  applyWhatsAppFormatting,
+  buildWhatsAppLink,
+  normalizeWhatsAppPhone,
+} from '@/tools/whatsapp-utils';
+import {
   getPlacementsForPlatform,
   PLACEMENT_SPECS,
   PLATFORM_SPECS,
@@ -148,6 +153,28 @@ describe('QR Code Maker Utilities', () => {
     expect(svg).toContain('Review us on Google');
     expect(svg).toContain('made with sowebuild.in');
     expect(svg).toContain('linearGradient');
+  });
+});
+
+describe('WhatsApp Link & Formatter Utilities', () => {
+  it('normalizes country code + phone and builds encoded wa.me URLs', () => {
+    expect(normalizeWhatsAppPhone('91', '098765 43210')).toBe('919876543210');
+    expect(normalizeWhatsAppPhone('91', '+1 415 555 2671')).toBe('14155552671');
+    expect(
+      buildWhatsAppLink({
+        countryCode: '91',
+        phone: '75886 66776',
+        message: 'Hi *Team*!',
+      })
+    ).toBe('https://wa.me/917588666776?text=Hi%20*Team*!');
+  });
+
+  it('applies inline and block WhatsApp formatting cleanly', () => {
+    const bolded = applyWhatsAppFormatting('hello world', 6, 11, 'bold');
+    expect(bolded.nextText).toBe('hello *world*');
+
+    const listed = applyWhatsAppFormatting('Items:', 6, 6, 'bullet');
+    expect(listed.nextText).toBe('Items:\n- List item');
   });
 });
 

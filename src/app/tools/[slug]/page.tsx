@@ -6,6 +6,7 @@ import { StudioAccordion } from '@/components/studio/StudioAccordion';
 import { MagneticButton } from '@/components/studio/StudioButton';
 import { BentoCard } from '@/components/studio/Surfaces';
 import { QrMakerTool } from '@/components/tools/qr-maker/QrMakerTool';
+import { WhatsAppLinkTool } from '@/components/tools/whatsapp/WhatsAppLinkTool';
 import { JsonFormatterTool } from '@/components/tools/json-formatter/JsonFormatterTool';
 import { SocialPreviewStudio } from '@/components/tools/social-preview/SocialPreviewStudio';
 import { getToolBySlug, getVisibleTools } from '@/tools/registry';
@@ -91,6 +92,8 @@ export default async function ToolDetailPage({
         {/* Studio Workspace */}
         {tool.slug === 'qr-maker' ? (
           <QrMakerTool />
+        ) : tool.slug === 'whatsapp-link-generator' ? (
+          <WhatsAppLinkTool />
         ) : tool.slug === 'social-preview' ? (
           <SocialPreviewStudio />
         ) : (
