@@ -198,14 +198,14 @@ export function WhatsAppLinkTool() {
       bgColor: '#FFFFFF',
       moduleShape: qrModuleShape,
       eyeShape: qrEyeShape,
-      ecc: qrShowIcon ? 'H' : 'M',
+      ecc: qrShowIcon ? 'H' : 'Q',
       quietZone: true,
       badgeType: qrShowIcon ? 'icon' : 'none',
       badgeIconId: 'whatsapp',
       badgeEmoji: '',
       badgeImageUrl: null,
       showAttribution: qrShowAttribution,
-      scale: 1,
+      scale: 2,
     }),
     [
       qrPayload,
@@ -268,10 +268,10 @@ export function WhatsAppLinkTool() {
 
   const handleDownloadPng = async () => {
     const offscreen = document.createElement('canvas');
-    await renderQrCardToCanvas(offscreen, { ...qrRenderOptions, scale: 2 });
+    await renderQrCardToCanvas(offscreen, { ...qrRenderOptions, scale: 3 });
     const a = document.createElement('a');
     a.href = offscreen.toDataURL('image/png');
-    a.download = `whatsapp-qr-${e164Phone || 'link'}.png`;
+    a.download = `whatsapp-qr-${e164Phone || 'link'}-3x.png`;
     a.click();
   };
 
