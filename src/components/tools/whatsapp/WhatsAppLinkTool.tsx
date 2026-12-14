@@ -16,7 +16,6 @@ import {
   buildWebsiteButtonSnippet,
   buildWhatsAppLink,
   normalizeWhatsAppPhone,
-  POPULAR_COUNTRY_CODES,
   WHATSAPP_MESSAGE_PRESETS,
   type WhatsAppFormatKind,
 } from '@/tools/whatsapp-utils';
@@ -303,28 +302,31 @@ export function WhatsAppLinkTool() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-12">
-            <div className="sm:col-span-4">
+            <div className="sm:col-span-3">
               <label
                 htmlFor="wa-country"
                 className="mb-1.5 block font-mono text-[11px] font-bold text-charcoal uppercase"
               >
                 Country Code
               </label>
-              <select
-                id="wa-country"
-                value={countryCode}
-                onChange={(e) => setCountryCode(e.target.value)}
-                className="h-11 w-full rounded-[12px] border border-hairline bg-alabaster px-3 font-mono text-xs font-semibold text-ink focus:border-brand focus:outline-none"
-              >
-                {POPULAR_COUNTRY_CODES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-xs font-bold text-muted">
+                  +
+                </span>
+                <StudioInput
+                  id="wa-country"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={5}
+                  value={countryCode}
+                  onChange={(e) => setCountryCode(e.target.value.replace(/[^\d]/g, ''))}
+                  placeholder="91"
+                  className="pl-7 font-mono text-xs font-semibold"
+                />
+              </div>
             </div>
 
-            <div className="sm:col-span-8">
+            <div className="sm:col-span-9">
               <label
                 htmlFor="wa-phone"
                 className="mb-1.5 block font-mono text-[11px] font-bold text-charcoal uppercase"
