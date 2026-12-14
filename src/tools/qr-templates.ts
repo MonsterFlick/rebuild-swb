@@ -3,6 +3,9 @@ export type QrTemplateId =
   | 'google-review'
   | 'location'
   | 'wifi-guest'
+  | 'instagram'
+  | 'facebook'
+  | 'youtube'
   | 'contact-card'
   | 'dark-studio'
   | 'plain';
@@ -15,6 +18,9 @@ export type QrBadgeIconId =
   | 'star'
   | 'map-pin'
   | 'wifi'
+  | 'instagram'
+  | 'facebook'
+  | 'youtube'
   | 'store'
   | 'coffee'
   | 'message'
@@ -54,6 +60,29 @@ export const QR_BADGE_ICONS: readonly QrBadgeIconDef[] = [
       'M4.9 12.4a10 10 0 0 1 14.2 0l-1.5 1.5a7.9 7.9 0 0 0-11.2 0l-1.5-1.5z',
       'M1.7 9.2a14.5 14.5 0 0 1 20.6 0l-1.5 1.5a12.4 12.4 0 0 0-17.6 0L1.7 9.2z',
     ],
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    paths: [
+      'M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zm4.5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm4.75-3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2z',
+    ],
+    fillRule: 'evenodd',
+  },
+  {
+    id: 'facebook',
+    label: 'Facebook',
+    paths: [
+      'M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.87.24-1.46 1.49-1.46H16.5V4.45c-.27-.04-1.2-.12-2.28-.12-2.26 0-3.8 1.38-3.8 3.91v2.26H8v3h2.42V21h3.08z',
+    ],
+  },
+  {
+    id: 'youtube',
+    label: 'YouTube',
+    paths: [
+      'M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46A2.75 2.75 0 0 0 2.42 7.2 28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81zM10 15.05V8.95L15.27 12 10 15.05z',
+    ],
+    fillRule: 'evenodd',
   },
   {
     id: 'store',
@@ -224,6 +253,69 @@ export const QR_TEMPLATES: readonly QrTemplateDef[] = [
     suggestedEye: 'rounded',
     swatchBg: '#F3EEFF',
     swatchAccent: '#7C3AED',
+  },
+  {
+    id: 'instagram',
+    name: 'Instagram',
+    badgeText: 'SOCIAL',
+    defaultTitle: 'Follow on Instagram',
+    defaultSubtitle: 'Scan to open our Instagram profile',
+    cardBg: '#FFFFFF',
+    cardBorder: '#FBCFE8',
+    titleColor: '#140E24',
+    subtitleColor: '#6B21A8',
+    qrBg: '#FFFFFF',
+    qrFg: '#E1306C',
+    qrFgEnd: '#833AB4',
+    accentColor: '#E1306C',
+    suggestedMode: 'url',
+    suggestedIcon: 'instagram',
+    suggestedModule: 'rounded',
+    suggestedEye: 'rounded',
+    swatchBg: '#FDF2F8',
+    swatchAccent: '#E1306C',
+  },
+  {
+    id: 'facebook',
+    name: 'Facebook',
+    badgeText: 'SOCIAL',
+    defaultTitle: 'Follow on Facebook',
+    defaultSubtitle: 'Scan to visit our Facebook page',
+    cardBg: '#FFFFFF',
+    cardBorder: '#DBEAFE',
+    titleColor: '#111827',
+    subtitleColor: '#1E40AF',
+    qrBg: '#FFFFFF',
+    qrFg: '#1877F2',
+    qrFgEnd: '#0C5DC7',
+    accentColor: '#1877F2',
+    suggestedMode: 'url',
+    suggestedIcon: 'facebook',
+    suggestedModule: 'rounded',
+    suggestedEye: 'rounded',
+    swatchBg: '#EFF6FF',
+    swatchAccent: '#1877F2',
+  },
+  {
+    id: 'youtube',
+    name: 'YouTube',
+    badgeText: 'CHANNEL',
+    defaultTitle: 'Subscribe on YouTube',
+    defaultSubtitle: 'Scan to watch & subscribe',
+    cardBg: '#FFFFFF',
+    cardBorder: '#FECACA',
+    titleColor: '#111827',
+    subtitleColor: '#991B1B',
+    qrBg: '#FFFFFF',
+    qrFg: '#FF0000',
+    qrFgEnd: '#B91C1C',
+    accentColor: '#FF0000',
+    suggestedMode: 'url',
+    suggestedIcon: 'youtube',
+    suggestedModule: 'rounded',
+    suggestedEye: 'rounded',
+    swatchBg: '#FEF2F2',
+    swatchAccent: '#FF0000',
   },
   {
     id: 'contact-card',

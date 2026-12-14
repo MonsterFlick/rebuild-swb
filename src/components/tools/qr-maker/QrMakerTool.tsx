@@ -383,7 +383,7 @@ export function QrMakerTool() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           {QR_TEMPLATES.map((tpl) => {
             const active = templateId === tpl.id;
             return (
@@ -480,7 +480,15 @@ export function QrMakerTool() {
                       rows={2}
                       value={urlText}
                       onChange={(e) => setUrlText(e.target.value)}
-                      placeholder="https://sowebuild.in"
+                      placeholder={
+                        templateId === 'instagram'
+                          ? 'https://instagram.com/yourhandle'
+                          : templateId === 'facebook'
+                            ? 'https://facebook.com/yourpage'
+                            : templateId === 'youtube'
+                              ? 'https://youtube.com/@yourchannel'
+                              : 'https://sowebuild.in'
+                      }
                     />
                   </div>
                 )}

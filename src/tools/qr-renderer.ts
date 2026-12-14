@@ -64,6 +64,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+const HEADER_PILL_META: Partial<Record<QrTemplateId, { bg: string; fg: string; text: string }>> = {
+  location: { bg: '#ECFDF5', fg: '#059669', text: 'GOOGLE MAPS' },
+  'wifi-guest': { bg: '#F3EEFF', fg: '#6D28D9', text: 'GUEST WI-FI' },
+  instagram: { bg: '#FDF2F8', fg: '#DB2777', text: 'INSTAGRAM' },
+  facebook: { bg: '#EFF6FF', fg: '#1877F2', text: 'FACEBOOK' },
+  youtube: { bg: '#FEF2F2', fg: '#DC2626', text: 'YOUTUBE' },
+};
+
 function getLayoutMetrics(opts: QrRenderOptions) {
   const isPlain = opts.templateId === 'plain';
   const width = isPlain ? BASE_PLAIN_W : BASE_CARD_W;
@@ -86,7 +94,7 @@ function getLayoutMetrics(opts: QrRenderOptions) {
   const headerH =
     opts.templateId === 'google-review'
       ? 148
-      : opts.templateId === 'location' || opts.templateId === 'wifi-guest'
+      : HEADER_PILL_META[opts.templateId]
         ? 142
         : 126;
   const qrBoxSize = 310;
@@ -267,24 +275,21 @@ export async function renderQrCardToCanvas(
         ctx.fill(starPath);
         ctx.restore();
       }
-    } else if (opts.templateId === 'location' || opts.templateId === 'wifi-guest') {
+    } else if (HEADER_PILL_META[opts.templateId]) {
+      const pill = HEADER_PILL_META[opts.templateId]!;
       const pillW = 112;
       const pillH = 26;
       const pillX = (metrics.width - pillW) / 2;
       const pillY = 34;
-      ctx.fillStyle = opts.templateId === 'location' ? '#ECFDF5' : '#F3EEFF';
+      ctx.fillStyle = pill.bg;
       drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 13);
       ctx.fill();
 
-      ctx.fillStyle = opts.templateId === 'location' ? '#059669' : '#6D28D9';
+      ctx.fillStyle = pill.fg;
       ctx.font = `700 10px ${fontMono}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(
-        opts.templateId === 'location' ? 'GOOGLE MAPS' : 'GUEST WI-FI',
-        metrics.width / 2,
-        pillY + pillH / 2 + 0.5
-      );
+      ctx.fillText(pill.text, metrics.width / 2, pillY + pillH / 2 + 0.5);
     } else if (opts.templateId === 'dark-studio') {
       const glow = ctx.createRadialGradient(
         metrics.width / 2,
@@ -302,11 +307,7 @@ export async function renderQrCardToCanvas(
 
     // Card Title & Subtitle
     const titleY =
-      opts.templateId === 'google-review' ||
-      opts.templateId === 'location' ||
-      opts.templateId === 'wifi-guest'
-        ? 86
-        : 64;
+      opts.templateId === 'google-review' || HEADER_PILL_META[opts.templateId] ? 86 : 64;
     ctx.fillStyle = tpl.titleColor;
     ctx.font = `800 24px ${fontSans}`;
     ctx.textAlign = 'center';
@@ -677,26 +678,20 @@ export function renderQrCardToSvg(opts: QrRenderOptions): string {
           `<g transform="translate(${(startX + s * starGap).toFixed(1)}, 38) scale(${starScale})"><path d="${QR_BADGE_ICONS[0].paths[0]}" fill="#FBBC05" /></g>`
         );
       }
-    } else if (opts.templateId === 'location' || opts.templateId === 'wifi-guest') {
+    } else if (HEADER_PILL_META[opts.templateId]) {
+      const pill = HEADER_PILL_META[opts.templateId]!;
       const pillW = 112;
       const pillX = (metrics.width - pillW) / 2;
-      const pillBg = opts.templateId === 'location' ? '#ECFDF5' : '#F3EEFF';
-      const pillFg = opts.templateId === 'location' ? '#059669' : '#6D28D9';
-      const pillTxt = opts.templateId === 'location' ? 'GOOGLE MAPS' : 'GUEST WI-FI';
       parts.push(
-        `<rect x="${pillX}" y="34" width="${pillW}" height="26" rx="13" fill="${pillBg}" />`
+        `<rect x="${pillX}" y="34" width="${pillW}" height="26" rx="13" fill="${pill.bg}" />`
       );
       parts.push(
-        `<text x="${metrics.width / 2}" y="51" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${pillFg}">${pillTxt}</text>`
+        `<text x="${metrics.width / 2}" y="51" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${pill.fg}">${pill.text}</text>`
       );
     }
 
     const titleY =
-      opts.templateId === 'google-review' ||
-      opts.templateId === 'location' ||
-      opts.templateId === 'wifi-guest'
-        ? 92
-        : 70;
+      opts.templateId === 'google-review' || HEADER_PILL_META[opts.templateId] ? 92 : 70;
     const title = escapeXml(opts.cardTitle.trim() || tpl.defaultTitle);
     const subtitle = escapeXml(opts.cardSubtitle.trim() || tpl.defaultSubtitle);
 
