@@ -25,6 +25,7 @@ import {
   renderQrCardToSvg,
   type QrRenderOptions,
 } from '@/tools/qr-renderer';
+import type { QrEyeShape, QrModuleShape } from '@/tools/qr-templates';
 import { cn } from '@/lib/utils';
 
 function renderInlineFormatting(text: string, keyPrefix: string): React.ReactNode[] {
@@ -131,6 +132,17 @@ export function WhatsAppLinkTool() {
 
   const [copiedKey, setCopiedKey] = React.useState<'link' | 'code' | null>(null);
 
+  // WhatsApp QR customization state
+  const [qrFrame, setQrFrame] = React.useState<'card' | 'plain'>('card');
+  const [qrShowIcon, setQrShowIcon] = React.useState(true);
+  const [qrIncludeMsg, setQrIncludeMsg] = React.useState(true);
+  const [qrTitle, setQrTitle] = React.useState('Chat on WhatsApp');
+  const [qrSubtitle, setQrSubtitle] = React.useState('');
+  const [qrColorPreset, setQrColorPreset] = React.useState<'emerald' | 'ink' | 'violet'>('emerald');
+  const [qrModuleShape, setQrModuleShape] = React.useState<QrModuleShape>('rounded');
+  const [qrEyeShape, setQrEyeShape] = React.useState<QrEyeShape>('rounded');
+  const [qrShowAttribution, setQrShowAttribution] = React.useState(true);
+
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
   const qrCanvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
@@ -157,29 +169,59 @@ export function WhatsAppLinkTool() {
     [waLink, buttonLabel, buttonTheme, codeFramework]
   );
 
+  const qrPayload = React.useMemo(
+    () =>
+      qrIncludeMsg
+        ? waLink
+        : buildWhatsAppLink({ countryCode, phone, message: '' }),
+    [qrIncludeMsg, waLink, countryCode, phone]
+  );
+
+  const qrColors =
+    qrColorPreset === 'ink'
+      ? { fg: '#140E24', fgEnd: undefined, useGrad: false }
+      : qrColorPreset === 'violet'
+        ? { fg: '#7C3AED', fgEnd: '#4C1D95', useGrad: true }
+        : { fg: '#059669', fgEnd: '#047857', useGrad: true };
+
   const qrRenderOptions: QrRenderOptions = React.useMemo(
     () => ({
-      payload: waLink,
-      templateId: 'whatsapp',
-      cardTitle: 'Chat on WhatsApp',
-      cardSubtitle: e164Phone ? `Scan to message +${e164Phone}` : 'Scan to start chat',
-      fgColor: '#059669',
-      fgColorEnd: '#047857',
-      useGradient: true,
+      payload: qrPayload,
+      templateId: qrFrame === 'plain' ? 'plain' : 'whatsapp',
+      cardTitle: qrTitle.trim() || 'Chat on WhatsApp',
+      cardSubtitle:
+        qrSubtitle.trim() ||
+        (e164Phone ? `Scan to message +${e164Phone}` : 'Scan to start chat'),
+      fgColor: qrColors.fg,
+      fgColorEnd: qrColors.fgEnd,
+      useGradient: qrColors.useGrad,
       gradientDirection: 'diagonal',
       bgColor: '#FFFFFF',
-      moduleShape: 'rounded',
-      eyeShape: 'rounded',
-      ecc: 'H',
+      moduleShape: qrModuleShape,
+      eyeShape: qrEyeShape,
+      ecc: qrShowIcon ? 'H' : 'M',
       quietZone: true,
-      badgeType: 'icon',
+      badgeType: qrShowIcon ? 'icon' : 'none',
       badgeIconId: 'whatsapp',
       badgeEmoji: '',
       badgeImageUrl: null,
-      showAttribution: true,
+      showAttribution: qrShowAttribution,
       scale: 1,
     }),
-    [waLink, e164Phone]
+    [
+      qrPayload,
+      qrFrame,
+      qrTitle,
+      qrSubtitle,
+      e164Phone,
+      qrColors.fg,
+      qrColors.fgEnd,
+      qrColors.useGrad,
+      qrModuleShape,
+      qrEyeShape,
+      qrShowIcon,
+      qrShowAttribution,
+    ]
   );
 
   React.useEffect(() => {
@@ -541,6 +583,132 @@ export function WhatsAppLinkTool() {
               aria-label="WhatsApp QR code card preview"
               className="h-auto w-full rounded-[18px] shadow-[var(--shadow-subtle)]"
             />
+          </div>
+
+          {/* QR Customization Options */}
+          <div className="mt-5 space-y-3 border-t border-hairline pt-4 text-left">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setQrFrame((prev) => (prev === 'card' ? 'plain' : 'card'))}
+                className={cn(
+                  'cursor-pointer rounded-[10px] border px-2.5 py-2 font-mono text-[10px] font-bold uppercase transition-colors',
+                  qrFrame === 'card'
+                    ? 'border-brand bg-lilac text-brand-deep'
+                    : 'border-hairline bg-alabaster text-charcoal hover:border-brand/40'
+                )}
+              >
+                {qrFrame === 'card' ? 'Layout: Card' : 'Layout: QR Only'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setQrShowIcon((prev) => !prev)}
+                className={cn(
+                  'cursor-pointer rounded-[10px] border px-2.5 py-2 font-mono text-[10px] font-bold uppercase transition-colors',
+                  qrShowIcon
+                    ? 'border-brand bg-lilac text-brand-deep'
+                    : 'border-hairline bg-alabaster text-charcoal hover:border-brand/40'
+                )}
+              >
+                {qrShowIcon ? 'Center: Icon On' : 'Center: No Icon'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setQrIncludeMsg((prev) => !prev)}
+                className={cn(
+                  'cursor-pointer rounded-[10px] border px-2.5 py-2 font-mono text-[10px] font-bold uppercase transition-colors',
+                  qrIncludeMsg
+                    ? 'border-[var(--swb-mint-border)] bg-[var(--swb-mint-bg)] text-[var(--swb-mint)]'
+                    : 'border-hairline bg-alabaster text-charcoal hover:border-brand/40'
+                )}
+              >
+                {qrIncludeMsg ? 'QR: With Message' : 'QR: Number Only'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setQrShowAttribution((prev) => !prev)}
+                className={cn(
+                  'cursor-pointer rounded-[10px] border px-2.5 py-2 font-mono text-[10px] font-bold uppercase transition-colors',
+                  qrShowAttribution
+                    ? 'border-brand bg-lilac text-brand-deep'
+                    : 'border-hairline bg-alabaster text-charcoal hover:border-brand/40'
+                )}
+              >
+                {qrShowAttribution ? 'Footer: On' : 'Footer: Off'}
+              </button>
+            </div>
+
+            {qrFrame === 'card' && (
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={qrTitle}
+                  onChange={(e) => setQrTitle(e.target.value)}
+                  placeholder="Chat on WhatsApp"
+                  aria-label="QR Card Title"
+                  className="h-9 rounded-[10px] border border-hairline bg-alabaster px-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:bg-pure focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={qrSubtitle}
+                  onChange={(e) => setQrSubtitle(e.target.value)}
+                  placeholder={e164Phone ? `Scan to message +${e164Phone}` : 'Subtitle (optional)'}
+                  aria-label="QR Card Subtitle"
+                  className="h-9 rounded-[10px] border border-hairline bg-alabaster px-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:bg-pure focus:outline-none"
+                />
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { id: 'emerald', label: 'Green', dot: 'bg-[#059669]' },
+                    { id: 'ink', label: 'Ink', dot: 'bg-[#140E24]' },
+                    { id: 'violet', label: 'Violet', dot: 'bg-[#7C3AED]' },
+                  ] as const
+                ).map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setQrColorPreset(c.id)}
+                    className={cn(
+                      'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold transition-colors',
+                      qrColorPreset === c.id
+                        ? 'border-ink bg-ink text-alabaster'
+                        : 'border-hairline bg-alabaster text-charcoal hover:border-brand/40'
+                    )}
+                  >
+                    <span className={cn('h-2 w-2 rounded-full', c.dot)} />
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1">
+                {(['rounded', 'dots', 'square'] as const).map((shape) => (
+                  <button
+                    key={shape}
+                    type="button"
+                    onClick={() => {
+                      setQrModuleShape(shape);
+                      setQrEyeShape(shape === 'dots' ? 'circle' : shape);
+                    }}
+                    className={cn(
+                      'cursor-pointer rounded-[8px] border px-2 py-1 font-mono text-[10px] font-bold uppercase transition-colors',
+                      qrModuleShape === shape
+                        ? 'border-brand bg-lilac text-brand-deep'
+                        : 'border-hairline bg-alabaster text-muted hover:text-ink'
+                    )}
+                  >
+                    {shape}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5">
