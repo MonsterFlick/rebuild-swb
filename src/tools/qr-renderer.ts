@@ -67,6 +67,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 const HEADER_PILL_META: Partial<Record<QrTemplateId, { bg: string; fg: string; text: string }>> = {
   location: { bg: '#ECFDF5', fg: '#059669', text: 'GOOGLE MAPS' },
   'wifi-guest': { bg: '#F3EEFF', fg: '#6D28D9', text: 'GUEST WI-FI' },
+  whatsapp: { bg: '#ECFDF5', fg: '#059669', text: 'WHATSAPP' },
   instagram: { bg: '#FDF2F8', fg: '#DB2777', text: 'INSTAGRAM' },
   facebook: { bg: '#EFF6FF', fg: '#1877F2', text: 'FACEBOOK' },
   youtube: { bg: '#FEF2F2', fg: '#DC2626', text: 'YOUTUBE' },

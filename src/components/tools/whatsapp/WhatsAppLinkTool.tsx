@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import QRCode from 'qrcode';
 import { StudioButton } from '@/components/studio/StudioButton';
 import { StudioInput } from '@/components/studio/StudioControls';
 import { SegmentedTabs } from '@/components/studio/SegmentedTabs';
@@ -21,6 +20,11 @@ import {
   WHATSAPP_MESSAGE_PRESETS,
   type WhatsAppFormatKind,
 } from '@/tools/whatsapp-utils';
+import {
+  renderQrCardToCanvas,
+  renderQrCardToSvg,
+  type QrRenderOptions,
+} from '@/tools/qr-renderer';
 import { cn } from '@/lib/utils';
 
 function renderInlineFormatting(text: string, keyPrefix: string): React.ReactNode[] {
@@ -126,10 +130,9 @@ export function WhatsAppLinkTool() {
   const [codeFramework, setCodeFramework] = React.useState<'html' | 'react'>('html');
 
   const [copiedKey, setCopiedKey] = React.useState<'link' | 'code' | null>(null);
-  const [qrSvg, setQrSvg] = React.useState<string>('');
-  const [qrPngUrl, setQrPngUrl] = React.useState<string>('');
 
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
+  const qrCanvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
   const e164Phone = React.useMemo(
     () => normalizeWhatsAppPhone(countryCode, phone),
@@ -154,36 +157,45 @@ export function WhatsAppLinkTool() {
     [waLink, buttonLabel, buttonTheme, codeFramework]
   );
 
+  const qrRenderOptions: QrRenderOptions = React.useMemo(
+    () => ({
+      payload: waLink,
+      templateId: 'whatsapp',
+      cardTitle: 'Chat on WhatsApp',
+      cardSubtitle: e164Phone ? `Scan to message +${e164Phone}` : 'Scan to start chat',
+      fgColor: '#059669',
+      fgColorEnd: '#047857',
+      useGradient: true,
+      gradientDirection: 'diagonal',
+      bgColor: '#FFFFFF',
+      moduleShape: 'rounded',
+      eyeShape: 'rounded',
+      ecc: 'H',
+      quietZone: true,
+      badgeType: 'icon',
+      badgeIconId: 'whatsapp',
+      badgeEmoji: '',
+      badgeImageUrl: null,
+      showAttribution: true,
+      scale: 1,
+    }),
+    [waLink, e164Phone]
+  );
+
   React.useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      QRCode.toString(waLink, {
-        type: 'svg',
-        margin: 2,
-        width: 220,
-        errorCorrectionLevel: 'M',
-        color: { dark: '#140E24', light: '#FFFFFF' },
-      }),
-      QRCode.toDataURL(waLink, {
-        margin: 2,
-        width: 640,
-        errorCorrectionLevel: 'M',
-        color: { dark: '#140E24', light: '#FFFFFF' },
-      }),
-    ])
-      .then(([svg, pngUrl]) => {
-        if (cancelled) return;
-        setQrSvg(svg);
-        setQrPngUrl(pngUrl);
-      })
-      .catch(() => {
+    const canvas = qrCanvasRef.current;
+    if (!canvas) return;
+    renderQrCardToCanvas(canvas, qrRenderOptions).catch(() => {
+      if (!cancelled) {
         // Ignore transient encoding edge cases
-      });
+      }
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [waLink]);
+  }, [qrRenderOptions]);
 
   const handleFormat = (kind: WhatsAppFormatKind) => {
     const el = textareaRef.current;
@@ -213,17 +225,18 @@ export function WhatsAppLinkTool() {
     }
   };
 
-  const handleDownloadPng = () => {
-    if (!qrPngUrl) return;
+  const handleDownloadPng = async () => {
+    const offscreen = document.createElement('canvas');
+    await renderQrCardToCanvas(offscreen, { ...qrRenderOptions, scale: 2 });
     const a = document.createElement('a');
-    a.href = qrPngUrl;
+    a.href = offscreen.toDataURL('image/png');
     a.download = `whatsapp-qr-${e164Phone || 'link'}.png`;
     a.click();
   };
 
-  const handleDownloadSvg = () => {
-    if (!qrSvg) return;
-    const blob = new Blob([qrSvg], { type: 'image/svg+xml;charset=utf-8' });
+  const handleDownloadSvg = async () => {
+    const svg = await renderQrCardToSvg(qrRenderOptions);
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -522,15 +535,12 @@ export function WhatsAppLinkTool() {
             Scan to open WhatsApp with your pre-filled message
           </p>
 
-          <div className="mx-auto mt-4 flex w-fit items-center justify-center rounded-[18px] border border-hairline bg-pure p-3 shadow-xs">
-            {qrSvg ? (
-              <div
-                className="h-[200px] w-[200px] [&>svg]:h-full [&>svg]:w-full"
-                dangerouslySetInnerHTML={{ __html: qrSvg }}
-              />
-            ) : (
-              <div className="h-[200px] w-[200px] rounded-[12px] bg-alabaster" />
-            )}
+          <div className="mx-auto mt-4 flex w-full max-w-[300px] items-center justify-center">
+            <canvas
+              ref={qrCanvasRef}
+              aria-label="WhatsApp QR code card preview"
+              className="h-auto w-full rounded-[18px] shadow-[var(--shadow-subtle)]"
+            />
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5">

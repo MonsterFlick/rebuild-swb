@@ -1,11 +1,13 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { SegmentedTabs } from '@/components/studio/SegmentedTabs';
 import { StudioButton } from '@/components/studio/StudioButton';
 import { StudioInput, StudioTextarea } from '@/components/studio/StudioControls';
 import {
   AlertTriangleIcon,
+  ArrowRightIcon,
   CheckIcon,
   CopyIcon,
   DownloadIcon,
@@ -383,7 +385,7 @@ export function QrMakerTool() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
           {QR_TEMPLATES.map((tpl) => {
             const active = templateId === tpl.id;
             return (
@@ -481,15 +483,31 @@ export function QrMakerTool() {
                       value={urlText}
                       onChange={(e) => setUrlText(e.target.value)}
                       placeholder={
-                        templateId === 'instagram'
-                          ? 'https://instagram.com/yourhandle'
-                          : templateId === 'facebook'
-                            ? 'https://facebook.com/yourpage'
-                            : templateId === 'youtube'
-                              ? 'https://youtube.com/@yourchannel'
-                              : 'https://sowebuild.in'
+                        templateId === 'whatsapp'
+                          ? 'https://wa.me/917588666776'
+                          : templateId === 'instagram'
+                            ? 'https://instagram.com/yourhandle'
+                            : templateId === 'facebook'
+                              ? 'https://facebook.com/yourpage'
+                              : templateId === 'youtube'
+                                ? 'https://youtube.com/@yourchannel'
+                                : 'https://sowebuild.in'
                       }
                     />
+                    {templateId === 'whatsapp' && (
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--swb-mint-border)] bg-[var(--swb-mint-bg)] px-3.5 py-2.5">
+                        <span className="text-xs font-medium text-ink">
+                          Need a pre-filled formatted message &amp; website button?
+                        </span>
+                        <Link
+                          href="/tools/whatsapp-link-generator"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--swb-mint)] hover:underline"
+                        >
+                          Open WhatsApp Link Generator
+                          <ArrowRightIcon size={14} />
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 )}
 

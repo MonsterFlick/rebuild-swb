@@ -3,6 +3,7 @@ export type QrTemplateId =
   | 'google-review'
   | 'location'
   | 'wifi-guest'
+  | 'whatsapp'
   | 'instagram'
   | 'facebook'
   | 'youtube'
@@ -18,6 +19,7 @@ export type QrBadgeIconId =
   | 'star'
   | 'map-pin'
   | 'wifi'
+  | 'whatsapp'
   | 'instagram'
   | 'facebook'
   | 'youtube'
@@ -59,6 +61,13 @@ export const QR_BADGE_ICONS: readonly QrBadgeIconDef[] = [
       'M8.1 15.6a5.5 5.5 0 0 1 7.8 0l-1.5 1.5a3.4 3.4 0 0 0-4.8 0l-1.5-1.5z',
       'M4.9 12.4a10 10 0 0 1 14.2 0l-1.5 1.5a7.9 7.9 0 0 0-11.2 0l-1.5-1.5z',
       'M1.7 9.2a14.5 14.5 0 0 1 20.6 0l-1.5 1.5a12.4 12.4 0 0 0-17.6 0L1.7 9.2z',
+    ],
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    paths: [
+      'M12.04 2C6.51 2 2.02 6.49 2.02 12.02c0 1.98.58 3.91 1.68 5.56L2.5 22l4.54-1.19a9.97 9.97 0 0 0 5 1.34h.01c5.53 0 10.02-4.49 10.02-10.02A9.97 9.97 0 0 0 12.04 2Zm5.83 14.23c-.25.7-1.45 1.33-2 1.42-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.27-5.05-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.18 1.4Z',
     ],
   },
   {
@@ -253,6 +262,27 @@ export const QR_TEMPLATES: readonly QrTemplateDef[] = [
     suggestedEye: 'rounded',
     swatchBg: '#F3EEFF',
     swatchAccent: '#7C3AED',
+  },
+  {
+    id: 'whatsapp',
+    name: 'WhatsApp',
+    badgeText: 'CHAT',
+    defaultTitle: 'Chat on WhatsApp',
+    defaultSubtitle: 'Scan to start a WhatsApp conversation',
+    cardBg: '#FFFFFF',
+    cardBorder: '#A7F3D0',
+    titleColor: '#140E24',
+    subtitleColor: '#047857',
+    qrBg: '#FFFFFF',
+    qrFg: '#059669',
+    qrFgEnd: '#047857',
+    accentColor: '#10B981',
+    suggestedMode: 'url',
+    suggestedIcon: 'whatsapp',
+    suggestedModule: 'rounded',
+    suggestedEye: 'rounded',
+    swatchBg: '#ECFDF5',
+    swatchAccent: '#059669',
   },
   {
     id: 'instagram',
