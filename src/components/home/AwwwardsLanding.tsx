@@ -29,6 +29,8 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
 
   useGSAP(
     () => {
+      ScrollTrigger.config({ ignoreMobileResize: true });
+
       // 1. Opening entrance choreography (keep LCP copy immediately visible at opacity: 1)
       const introTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
@@ -57,19 +59,6 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
           { y: 0, duration: 0.45, stagger: 0.06 },
           0.05
         );
-
-      gsap.fromTo(
-        '[data-aww-cue-line]',
-        { scaleY: 0, transformOrigin: 'top center' },
-        {
-          scaleY: 1,
-          duration: 1.4,
-          repeat: -1,
-          yoyo: true,
-          ease: 'power2.inOut',
-          delay: 1.1,
-        }
-      );
 
       if (!stageRef.current) return;
 

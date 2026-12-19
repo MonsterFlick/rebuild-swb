@@ -37,6 +37,23 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['@base-ui/react', 'motion', 'lucide-react'],
   },
+  async headers() {
+    const publicCache = [
+      {
+        key: 'Cache-Control',
+        value: 'public, max-age=60, s-maxage=86400, stale-while-revalidate=604800',
+      },
+    ];
+    return [
+      { source: '/', headers: publicCache },
+      { source: '/founder', headers: publicCache },
+      { source: '/work', headers: publicCache },
+      { source: '/work/:path*', headers: publicCache },
+      { source: '/tools', headers: publicCache },
+      { source: '/tools/:path*', headers: publicCache },
+      { source: '/legal/:path*', headers: publicCache },
+    ];
+  },
 };
 
 export default withMDX(nextConfig);

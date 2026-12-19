@@ -390,6 +390,11 @@ export function GlyphRing({
       const h = container.clientHeight;
       if (w <= 0 || h <= 0) return;
 
+      // Ignore minor vertical resizes (e.g. mobile browser address bar show/hide) to prevent INP spikes
+      if (rings.length > 0 && w === width && Math.abs(h - height) < 100) {
+        return;
+      }
+
       width = w;
       height = h;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -479,7 +484,14 @@ export function GlyphRing({
     canvas.addEventListener('pointercancel', onPointerLeave);
     canvas.addEventListener('click', onClick);
 
-    const ro = new ResizeObserver(resize);
+    let resizeRaf = 0;
+    const ro = new ResizeObserver(() => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        resize();
+      });
+    });
     ro.observe(container);
 
     const onMotionChange = (e: MediaQueryListEvent) => {
@@ -791,6 +803,7 @@ export function GlyphRing({
     return () => {
       disposed = true;
       wakeRenderRef.current = null;
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       if (frameId) cancelAnimationFrame(frameId);
       io?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
