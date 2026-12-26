@@ -14,6 +14,8 @@ export interface SectionPageShellProps {
   brandWords: string[];
   highlightWords: string[];
   description?: string;
+  backHref?: string;
+  backLabel?: string;
   children: React.ReactNode;
 }
 
@@ -30,6 +32,24 @@ const INTENT_ROUTES: Record<
   string,
   { prev: SectionNode; next: SectionNode }
 > = {
+  '/services': {
+    prev: { path: '/', index: '00', label: 'Home', tagline: 'Return to SoWeBuild overview' },
+    next: {
+      path: '/inquiry?ref=website-development',
+      index: 'CTA',
+      label: 'Start a Project',
+      tagline: 'Launch your 3-year website build or custom software project.',
+    },
+  },
+  '/blogs': {
+    prev: { path: '/services', index: '02', label: 'Services', tagline: 'View our ₹40k 3-year website package' },
+    next: {
+      path: '/inquiry',
+      index: 'CTA',
+      label: 'Start a Project',
+      tagline: 'Ready to build? Send your project brief directly to engineering.',
+    },
+  },
   '/work': {
     prev: { path: '/', index: '00', label: 'Home', tagline: 'Return to SoWeBuild overview' },
     next: {
@@ -108,6 +128,8 @@ export function SectionPageShell({
   brandWords,
   highlightWords,
   description,
+  backHref,
+  backLabel,
   children,
 }: SectionPageShellProps) {
   const pathname = usePathname();
@@ -121,8 +143,20 @@ export function SectionPageShell({
   }, [pathname]);
 
   return (
-        <section className="min-h-[100dvh] bg-alabaster pt-20 pb-32 lg:pt-24">
+    <section className="min-h-[100dvh] bg-alabaster pt-14 pb-32 lg:pt-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        {backHref && (
+          <div className="mb-8 flex items-center justify-between">
+            <Link
+              href={backHref}
+              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-pure px-4 py-2 font-mono text-xs font-bold tracking-[0.06em] text-ink uppercase shadow-[var(--shadow-subtle)] transition-colors hover:border-brand/50 hover:bg-lilac hover:text-brand-deep"
+            >
+              <ArrowRightIcon size={14} className="rotate-180" />
+              <span>{backLabel || 'Back'}</span>
+            </Link>
+          </div>
+        )}
+
         <div className="mx-auto mb-10 flex max-w-4xl flex-col items-center text-center lg:mb-14">
           <motion.div
             initial={{ opacity: 0, y: 10 }}

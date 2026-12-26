@@ -41,6 +41,8 @@ export default function ServicesPage() {
   return (
     <SectionPageShell
       eyebrow="SERVICES & PACKAGES · DIRECT TO ENGINEERING"
+      backHref="/"
+      backLabel="Back to Home"
       brandWords={['Built', 'to', 'rank']}
       highlightWords={['zero', 'hidden', 'fees']}
       description="Clear, all-inclusive engineering packages built for speed, search visibility, and real customer inquiries."

@@ -104,8 +104,10 @@ export default async function ServiceDetailPage({
   return (
     <SectionPageShell
       eyebrow={`SERVICE PACKAGE · ${pkg.docCode}`}
-      brandWords={[pkg.priceDisplay, 'for', '3', 'years']}
-      highlightWords={['no', 'hidden', 'fees']}
+      backHref="/services"
+      backLabel="All Services"
+      brandWords={['Website', 'Package']}
+      highlightWords={[pkg.priceDisplay, 'for', '3', 'years']}
       description={pkg.aeoAnswer}
     >
       <script
@@ -170,7 +172,7 @@ export default async function ServiceDetailPage({
           </h2>
 
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[560px] text-left text-sm">
               <thead>
                 <tr className="border-b border-hairline font-mono text-[11px] font-bold text-muted uppercase">
                   <th className="py-3 pr-4">Included Item</th>
@@ -288,7 +290,7 @@ export default async function ServiceDetailPage({
                   ))}
                 </div>
 
-                <div className="mt-4 overflow-hidden rounded-[12px] border border-hairline bg-pure">
+                <div className="mt-4 flex aspect-[16/6] items-center justify-center overflow-hidden rounded-[12px] border border-hairline bg-alabaster p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={proof.gscImage}
@@ -296,7 +298,7 @@ export default async function ServiceDetailPage({
                     width={1200}
                     height={400}
                     loading="lazy"
-                    className="h-auto w-full object-contain"
+                    className="h-full w-full object-contain"
                   />
                 </div>
 
@@ -327,7 +329,7 @@ export default async function ServiceDetailPage({
                     {sp.device}
                   </span>
                 </div>
-                <div className="overflow-hidden rounded-[12px] border border-hairline bg-pure">
+                <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[12px] border border-hairline bg-alabaster p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={sp.image}
@@ -335,7 +337,7 @@ export default async function ServiceDetailPage({
                     width={900}
                     height={1000}
                     loading="lazy"
-                    className="h-auto w-full object-contain"
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-charcoal">{sp.summary}</p>
