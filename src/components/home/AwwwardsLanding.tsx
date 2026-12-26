@@ -275,6 +275,7 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
         {/* Background -> Full-Focus -> Smooth Dissolve GlyphRing */}
         <div
           ref={ringLayerRef}
+          role="region"
           aria-label="Interactive SoWeBuild navigation rings"
           className="pointer-events-none absolute inset-0 z-10 h-full w-full origin-center will-change-transform"
           style={{ opacity: 0.14, transform: 'scale(0.88)' }}

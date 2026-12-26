@@ -137,6 +137,8 @@ export default async function ServiceDetailPage({
                 href={pkg.pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                title={`${pkg.pdfLabel} (opens in a new tab)`}
+                aria-label={`${pkg.pdfLabel} (opens in a new tab)`}
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-pure px-5 font-sans text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
               >
                 <DownloadIcon size={16} />
@@ -422,6 +424,8 @@ export default async function ServiceDetailPage({
               href={pkg.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
+              title="Download Package PDF (opens in a new tab)"
+              aria-label="Download Package PDF (opens in a new tab)"
               className="inline-flex h-10 items-center gap-1.5 rounded-full border border-hairline bg-pure px-4 font-mono text-xs font-bold text-ink transition-colors hover:border-brand/50"
             >
               <DownloadIcon size={14} />

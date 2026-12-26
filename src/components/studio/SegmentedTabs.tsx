@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Tabs } from '@base-ui/react/tabs';
 import { m } from 'motion/react';
 import { cn } from '@/lib/utils';
 
@@ -29,29 +28,27 @@ export function SegmentedTabs({
   className,
 }: SegmentedTabsProps) {
   return (
-    <Tabs.Root
-      value={value}
-      onValueChange={(next) => {
-        if (typeof next === 'string') onValueChange(next);
-      }}
-      className={cn('inline-flex max-w-full', className)}
+    <div
+      role="group"
+      aria-label="Filter options"
+      className={cn(
+        'inline-flex max-w-full flex-wrap items-center gap-1 rounded-full border p-1',
+        surface === 'dark'
+          ? 'border-hairline-dark bg-ink-elevated'
+          : 'border-hairline bg-pure shadow-[var(--shadow-subtle)]',
+        className
+      )}
     >
-      <Tabs.List
-        className={cn(
-          'inline-flex flex-wrap items-center gap-1 rounded-full border p-1',
-          surface === 'dark'
-            ? 'border-hairline-dark bg-ink-elevated'
-            : 'border-hairline bg-pure shadow-[var(--shadow-subtle)]'
-        )}
-      >
-        {options.map((opt) => {
-          const isActive = opt.value === value;
-          return (
-            <Tabs.Tab
-              key={opt.value}
-              value={opt.value}
-              data-cursor="interactive"
-              className={cn(
+      {options.map((opt) => {
+        const isActive = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            aria-pressed={isActive}
+            onClick={() => onValueChange(opt.value)}
+            data-cursor="interactive"
+            className={cn(
                 'relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[-0.01em] transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand/60 sm:text-[13px]',
                 isActive
                   ? surface === 'dark'
@@ -87,10 +84,9 @@ export function SegmentedTabs({
                   {opt.count}
                 </span>
               )}
-            </Tabs.Tab>
+            </button>
           );
         })}
-      </Tabs.List>
-    </Tabs.Root>
+    </div>
   );
 }

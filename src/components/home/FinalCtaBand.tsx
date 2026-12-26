@@ -37,6 +37,8 @@ export function FinalCtaBand() {
             href={BRAND.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
+            title={`WhatsApp ${BRAND.whatsappDisplay} (opens in a new tab)`}
+            aria-label={`WhatsApp ${BRAND.whatsappDisplay} (opens in a new tab)`}
             className="transition-colors hover:text-[var(--swb-mint)]"
           >
             WhatsApp {BRAND.whatsappDisplay}

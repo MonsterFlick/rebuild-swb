@@ -33,9 +33,9 @@ export function StudioFooter() {
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
             <div>
-              <h3 className="font-mono text-[11px] font-bold tracking-[0.12em] text-brand-soft uppercase">
+              <h2 className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#C4B5FD] uppercase">
                 Studio
-              </h3>
+              </h2>
               <ul className="mt-4 space-y-2.5 text-sm text-alabaster/75">
                 <li>
                   <Link href="/services" className="transition-colors hover:text-alabaster">
@@ -70,19 +70,21 @@ export function StudioFooter() {
                     href={BRAND.founderUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    title="omthakur.in (opens in a new tab)"
+                    aria-label="omthakur.in (opens in a new tab)"
                     className="transition-colors hover:text-alabaster"
                   >
                     omthakur.in
                   </a>
                 </li>
-                <li className="text-xs text-alabaster/50">{BRAND.locationShort}</li>
+                <li className="text-xs text-alabaster/75">{BRAND.locationShort}</li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-mono text-[11px] font-bold tracking-[0.12em] text-brand-soft uppercase">
+              <h2 className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#C4B5FD] uppercase">
                 Products
-              </h3>
+              </h2>
               <ul className="mt-4 space-y-2.5 text-sm text-alabaster/75">
                 <li>
                   <Link href="/store" className="transition-colors hover:text-alabaster">
@@ -111,9 +113,9 @@ export function StudioFooter() {
             </div>
 
             <div>
-              <h3 className="font-mono text-[11px] font-bold tracking-[0.12em] text-brand-soft uppercase">
+              <h2 className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#C4B5FD] uppercase">
                 Resources
-              </h3>
+              </h2>
               <ul className="mt-4 space-y-2.5 text-sm text-alabaster/75">
                 <li>
                   <Link href="/blogs" className="transition-colors hover:text-alabaster">
@@ -134,9 +136,9 @@ export function StudioFooter() {
             </div>
 
             <div>
-              <h3 className="font-mono text-[11px] font-bold tracking-[0.12em] text-brand-soft uppercase">
+              <h2 className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#C4B5FD] uppercase">
                 Legal
-              </h3>
+              </h2>
               <ul className="mt-4 space-y-2.5 text-sm text-alabaster/75">
                 <li>
                   <Link
@@ -161,7 +163,7 @@ export function StudioFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 border-t border-hairline-dark pt-7 font-mono text-xs text-alabaster/65 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-4 border-t border-hairline-dark pt-7 font-mono text-xs text-alabaster/75 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a
               href={`mailto:${BRAND.email}`}
@@ -173,6 +175,8 @@ export function StudioFooter() {
               href={BRAND.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              title={`Chat on WhatsApp ${BRAND.whatsappDisplay} (opens in a new tab)`}
+              aria-label={`WhatsApp ${BRAND.whatsappDisplay} (opens in a new tab)`}
               className="transition-colors hover:text-alabaster"
             >
               WhatsApp {BRAND.whatsappDisplay}
@@ -187,12 +191,14 @@ export function StudioFooter() {
               href={BRAND.instagramHref}
               target="_blank"
               rel="noopener noreferrer"
+              title={`${BRAND.instagramHandle} on Instagram (opens in a new tab)`}
+              aria-label={`${BRAND.instagramHandle} on Instagram (opens in a new tab)`}
               className="transition-colors hover:text-alabaster"
             >
               {BRAND.instagramHandle}
             </a>
           </div>
-          <p className="text-alabaster/50">
+          <p className="text-alabaster/75">
             &copy; {year} {BRAND.name}. All rights reserved.
           </p>
         </div>
