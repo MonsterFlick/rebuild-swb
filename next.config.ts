@@ -38,6 +38,28 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['@base-ui/react', 'motion', 'lucide-react'],
   },
   async headers() {
+    const securityHeaders = [
+      {
+        key: 'Strict-Transport-Security',
+        value: 'max-age=63072000; includeSubDomains; preload',
+      },
+      {
+        key: 'X-Content-Type-Options',
+        value: 'nosniff',
+      },
+      {
+        key: 'X-Frame-Options',
+        value: 'SAMEORIGIN',
+      },
+      {
+        key: 'Referrer-Policy',
+        value: 'strict-origin-when-cross-origin',
+      },
+      {
+        key: 'Permissions-Policy',
+        value: 'camera=(), microphone=(), geolocation=()',
+      },
+    ];
     const publicCache = [
       {
         key: 'Cache-Control',
@@ -45,7 +67,12 @@ const nextConfig: NextConfig = {
       },
     ];
     return [
+      { source: '/(.*)', headers: securityHeaders },
       { source: '/', headers: publicCache },
+      { source: '/services', headers: publicCache },
+      { source: '/services/:path*', headers: publicCache },
+      { source: '/blogs', headers: publicCache },
+      { source: '/blogs/:path*', headers: publicCache },
       { source: '/founder', headers: publicCache },
       { source: '/work', headers: publicCache },
       { source: '/work/:path*', headers: publicCache },

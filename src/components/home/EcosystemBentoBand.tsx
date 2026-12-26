@@ -26,12 +26,12 @@ const ECOSYSTEM_PILLARS = [
     icon: LayersIcon,
   },
   {
-    eyebrow: 'SOWEBUILD STORE',
-    title: 'Releases Coming Soon',
+    eyebrow: 'SERVICE PACKAGES',
+    title: 'Website Package (₹40k / 3 Yrs)',
     description:
-      'Our upcoming desktop applications and studio software packages are currently in final packaging.',
-    cta: 'Open Store',
-    href: '/store',
+      'Complete 5 to 7 page website with 3 years domain, hosting, CRM, SEO, AEO, GEO, and 1-week fix SLA.',
+    cta: 'View Package',
+    href: '/services/website-development',
     icon: MonitorIcon,
   },
 ] as const;

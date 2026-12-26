@@ -1,0 +1,20 @@
+# SoWeBuild (sowebuild.in)
+
+> SoWeBuild is an independent software and web engineering studio in Mumbai, India, founded by Om Thakur. We build fast Next.js websites, SaaS platforms, desktop and Android software, AI automations, and free browser tools.
+
+## Core Pages
+- [Home](https://sowebuild.in/): Overview, featured client builds, and studio capabilities.
+- [Services](https://sowebuild.in/services): All-inclusive website and software engineering packages.
+- [Website Development Package (₹40,000 for 3 Years)](https://sowebuild.in/services/website-development): 5 to 7 page responsive website, 3 years domain (.in subject to availability), hosting & SSL, WhatsApp button, built-in /admin-panel CRM, SEO, AEO, GEO, backlinks, and a 1-week issue fix guarantee for 3 years.
+- [Website Package PDF Brochure](https://sowebuild.in/packages/Website_Development_Package_40k.pdf): Official 4-page PDF with deliverables, Google Search Console proof, PageSpeed Insights screenshots, and plain-English FAQ.
+- [Meet Founder: Om Thakur](https://sowebuild.in/founder): Software Engineer at Krishora Technologies and Founder of SoWeBuild (omthakur.in).
+- [Selected Work](https://sowebuild.in/work): Production case studies including [FertiSure IVF Systems](https://sowebuild.in/work/fertisure) and [Alpha Tech Nutrition](https://sowebuild.in/work/alphatech-nutrition).
+- [Service Guides & Blogs](https://sowebuild.in/blogs): Plain-English guides on website pricing in India, SEO, AEO, GEO, PageSpeed, and CRM lead capture.
+- [Free Browser Tools](https://sowebuild.in/tools): [QR Code Maker](https://sowebuild.in/tools/qr-maker) and [WhatsApp Link & Message Generator](https://sowebuild.in/tools/whatsapp-link-generator).
+- [Start a Project](https://sowebuild.in/inquiry): Direct engineering inquiry form.
+
+## Contact
+- WhatsApp: +91 75886 66776 (https://wa.me/917588666776)
+- Phone: +91 77568 98550
+- Email: sowebuild.in@gmail.com
+- Location: Mumbai, Maharashtra, India

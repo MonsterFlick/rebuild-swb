@@ -1,0 +1,153 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowRightIcon, DownloadIcon } from '@/components/icons';
+import { SectionPageShell } from '@/components/studio/SectionPageShell';
+import { MagneticButton } from '@/components/studio/StudioButton';
+import { getBlogBySlug, getPublishedBlogs, loadBlogMdx } from '@/lib/content';
+import { BRAND } from '@/lib/brand';
+import { publicEnv } from '@/env';
+
+export function generateStaticParams() {
+  return getPublishedBlogs(false).map((post) => ({ slug: post.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getBlogBySlug(slug, false);
+  if (!post) return { title: 'Article Not Found' };
+  return {
+    title: post.title,
+    description: post.description,
+    alternates: {
+      canonical: `/blogs/${post.slug}`,
+    },
+    openGraph: {
+      title: post.title,
+      description: post.description,
+      type: 'article',
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt || post.publishedAt,
+      url: `/blogs/${post.slug}`,
+    },
+  };
+}
+
+export default async function BlogDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const post = getBlogBySlug(slug, false);
+  if (!post) notFound();
+
+  const MdxContent = await loadBlogMdx(post.slug);
+  if (!MdxContent) notFound();
+
+  const baseUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
+  const articleUrl = `${baseUrl}/blogs/${post.slug}`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.description,
+        image: `${baseUrl}/brand/og-default.png`,
+        url: articleUrl,
+        mainEntityOfPage: articleUrl,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt || post.publishedAt,
+        author: {
+          '@type': 'Person',
+          '@id': `${baseUrl}/founder#person`,
+          name: BRAND.founder,
+          url: `${baseUrl}/founder`,
+        },
+        publisher: {
+          '@type': 'Organization',
+          '@id': `${baseUrl}/#organization`,
+          name: BRAND.name,
+          url: baseUrl,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
+          { '@type': 'ListItem', position: 2, name: 'Blogs', item: `${baseUrl}/blogs` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: articleUrl },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <SectionPageShell
+      eyebrow={`${post.type.toUpperCase()} · ${post.readingTime.toUpperCase()}`}
+      brandWords={[post.title]}
+      highlightWords={[]}
+      description={post.description}
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <div className="mx-auto max-w-3xl">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4 font-mono text-xs text-muted">
+          <Link
+            href="/blogs"
+            className="inline-flex items-center gap-1.5 font-bold text-brand-deep hover:underline"
+          >
+            <ArrowRightIcon size={14} className="rotate-180" />
+            All Guides
+          </Link>
+          <span>
+            By{' '}
+            <Link href="/founder" className="font-bold text-ink hover:underline">
+              {BRAND.founder}
+            </Link>{' '}
+            · {post.publishedAt}
+          </span>
+        </div>
+
+        <article className="prose prose-slate max-w-none rounded-[24px] border border-hairline bg-pure p-6 shadow-[var(--shadow-subtle)] prose-headings:font-sans prose-headings:font-extrabold prose-headings:tracking-[-0.02em] prose-headings:text-ink prose-p:text-charcoal prose-a:text-brand-deep prose-strong:text-ink sm:p-10">
+          <MdxContent />
+        </article>
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-[22px] border border-hairline bg-paper p-6 sm:flex-row sm:items-center">
+          <div>
+            <span className="font-mono text-[10px] font-bold tracking-[0.12em] text-brand-deep uppercase">
+              WEBSITE DEVELOPMENT PACKAGE
+            </span>
+            <h2 className="mt-1 font-sans text-lg font-extrabold text-ink">
+              ₹40,000 for 3 Full Years (Domain, Hosting, CRM, SEO, AEO &amp; GEO)
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <MagneticButton href="/services/website-development" variant="ink" size="sm">
+              View Package
+              <ArrowRightIcon size={14} />
+            </MagneticButton>
+            <a
+              href="/packages/Website_Development_Package_40k.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-pure px-4 font-mono text-xs font-bold text-ink hover:border-brand/50"
+            >
+              <DownloadIcon size={14} />
+              PDF
+            </a>
+          </div>
+        </div>
+      </div>
+    </SectionPageShell>
+  );
+}

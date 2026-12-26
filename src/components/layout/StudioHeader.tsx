@@ -44,6 +44,15 @@ interface SearchEntry {
 
 const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
   {
+    id: 'page-services',
+    title: 'Services & Packages',
+    subtitle: 'Website Development Package (₹40,000 for 3 Years)',
+    badge: 'SERVICES',
+    group: 'hire',
+    href: '/services/website-development',
+    keywords: 'services website package 40000 3 years domain hosting crm seo aeo geo',
+  },
+  {
     id: 'page-work',
     title: 'Our Work',
     subtitle: 'Shipped web platforms, business systems & AI builds',
@@ -86,7 +95,16 @@ const STATIC_SEARCH_ENTRIES: SearchEntry[] = [
     badge: 'TOOLS',
     group: 'resources',
     href: '/tools',
-    keywords: 'tools utilities free browser local qr code maker',
+    keywords: 'tools utilities free browser local qr code maker whatsapp',
+  },
+  {
+    id: 'page-blogs',
+    title: 'Service Guides & Blogs',
+    subtitle: 'Website pricing, SEO, AEO, GEO & PageSpeed guides',
+    badge: 'GUIDES',
+    group: 'resources',
+    href: '/blogs',
+    keywords: 'blogs guides seo aeo geo website cost pagespeed crm',
   },
 ];
 

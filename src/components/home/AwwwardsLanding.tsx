@@ -1,10 +1,12 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { GlyphRing } from '@/components/home/GlyphRing';
+import { ArrowRightIcon } from '@/components/icons';
 import { BRAND } from '@/lib/brand';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -307,7 +309,7 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--swb-live)] opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--swb-live)]" />
               </span>
-              Digital Product Studio
+              Premium Digital Agency
             </span>
           </div>
 
@@ -317,7 +319,7 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
             className="mx-auto my-auto flex max-w-5xl flex-col items-center py-12 text-center will-change-transform"
           >
             <h1
-              aria-label="SoWeBuild — Digital Product, Software & Web Engineering Studio"
+              aria-label="SoWeBuild | Premium Digital Agency for Websites, Software & Growth"
               className="overflow-hidden px-2 py-3 font-sans text-[clamp(3.4rem,12vw,10.2rem)] leading-[1.06] font-extrabold tracking-[-0.045em] text-ink select-none"
             >
               <span className="inline-flex flex-wrap items-baseline justify-center">
@@ -356,7 +358,7 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
                   data-aww-line
                   className="font-serif text-[clamp(1.5rem,3.2vw,2.5rem)] leading-[1.12] font-normal tracking-[-0.015em] text-brand italic"
                 >
-                  Software &amp; websites engineered from zero to production.
+                  Premium Digital Agency. Websites, Software &amp; Growth.
                 </p>
               </div>
               <div className="overflow-hidden py-0.5">
@@ -364,10 +366,36 @@ export function AwwwardsLanding({ children }: { children?: React.ReactNode }) {
                   data-aww-line
                   className="max-w-xl text-sm leading-relaxed text-charcoal sm:text-base"
                 >
-                  Custom Next.js web apps, desktop business software, AI automation, engineering
-                  guides, and instant local browser tools crafted in Mumbai.
+                  Custom Next.js websites, business software, social media marketing, AI
+                  automation, and instant browser tools crafted in Mumbai.
                 </p>
               </div>
+
+              <div
+                data-aww-line
+                className="mt-3 flex flex-wrap items-center justify-center gap-3"
+              >
+                <Link
+                  href="/services/website-development"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 font-mono text-xs font-bold text-alabaster transition-colors hover:bg-brand-deep"
+                >
+                  <span>View ₹40k Website Package</span>
+                  <ArrowRightIcon size={14} />
+                </Link>
+                <Link
+                  href="/inquiry"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-hairline bg-pure/90 px-5 font-mono text-xs font-bold text-ink transition-colors hover:border-brand/50 hover:bg-lilac"
+                >
+                  <span>Start a Project</span>
+                </Link>
+              </div>
+
+              <p
+                data-aww-line
+                className="mt-1 font-mono text-[10px] font-semibold tracking-[0.1em] text-muted uppercase"
+              >
+                100 PageSpeed · 3-Year Support · Direct Engineering
+              </p>
             </div>
           </div>
 

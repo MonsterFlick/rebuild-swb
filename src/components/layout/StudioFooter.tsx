@@ -38,6 +38,19 @@ export function StudioFooter() {
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-alabaster/75">
                 <li>
+                  <Link href="/services" className="transition-colors hover:text-alabaster">
+                    Services
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/services/website-development"
+                    className="transition-colors hover:text-alabaster"
+                  >
+                    Website Package (₹40k)
+                  </Link>
+                </li>
+                <li>
                   <Link href="/work" className="transition-colors hover:text-alabaster">
                     Work
                   </Link>
@@ -102,6 +115,16 @@ export function StudioFooter() {
                 Resources
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-alabaster/75">
+                <li>
+                  <Link href="/blogs" className="transition-colors hover:text-alabaster">
+                    Service Guides &amp; Blogs
+                  </Link>
+                </li>
+                <li>
+                  <a href="/llms.txt" className="transition-colors hover:text-alabaster">
+                    llms.txt
+                  </a>
+                </li>
                 <li>
                   <a href="/sitemap.xml" className="transition-colors hover:text-alabaster">
                     Sitemap

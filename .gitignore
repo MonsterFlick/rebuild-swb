@@ -23,3 +23,8 @@ src/content/_generated/
 npm-debug.log*
 pnpm-debug.log*
 tsconfig.tsbuildinfo
+
+# Agent skills & local tooling
+.agents/
+.claude/
+skills-lock.json

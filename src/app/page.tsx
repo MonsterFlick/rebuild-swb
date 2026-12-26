@@ -28,6 +28,21 @@ export default function HomePage() {
         url: baseUrl,
         logo: `${baseUrl}/brand/logos/sowebuild-icon.svg`,
         email: BRAND.email,
+        telephone: BRAND.callingDisplay,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Mumbai',
+          addressRegion: 'Maharashtra',
+          addressCountry: 'IN',
+        },
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: BRAND.callingDisplay,
+          email: BRAND.email,
+          contactType: 'sales',
+          areaServed: ['IN', 'Worldwide'],
+          availableLanguage: ['English', 'Hindi'],
+        },
         founder: {
           '@type': 'Person',
           '@id': `${baseUrl}/founder#person`,

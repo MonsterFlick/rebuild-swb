@@ -38,23 +38,23 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
   title: {
-    default: `${BRAND.name} - Digital Product, Engineering & Growth Studio`,
+    default: `${BRAND.name} | Premium Digital Agency for Websites, Software & Growth`,
     template: `%s | ${BRAND.name}`,
   },
   description:
-    'Custom web apps, business software, AI systems, downloadable studio releases, and instant browser tools built in Mumbai.',
+    'Premium Digital Agency in Mumbai. Custom websites, business software, social media marketing, AI automation, and instant browser tools.',
   openGraph: {
     type: 'website',
     siteName: BRAND.name,
     url: publicEnv.NEXT_PUBLIC_SITE_URL,
-    title: `${BRAND.name} - ${BRAND.tagline}`,
+    title: `${BRAND.name} | Premium Digital Agency for Websites, Software & Growth`,
     description:
-      'Custom web apps, business software, AI systems, studio releases, and free browser utilities.',
+      'Premium Digital Agency for websites, custom software, social media marketing, AI systems, and free browser utilities.',
     images: [{ url: '/brand/og-default.png', width: 1200, height: 630, alt: BRAND.name }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${BRAND.name} - ${BRAND.tagline}`,
+    title: `${BRAND.name} | Premium Digital Agency for Websites, Software & Growth`,
     images: ['/brand/og-default.png'],
   },
   icons: {

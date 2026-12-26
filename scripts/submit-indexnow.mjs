@@ -1,9 +1,15 @@
-const INDEXNOW_KEY = '4b8f9c2e1d7a60358e2f4b9c1a7d3e50';
+const INDEXNOW_KEY = '161fc4fa1ede4b59b159cddac3361829';
 const HOST = 'sowebuild.in';
 const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
 
 const URL_LIST = [
   `https://${HOST}/`,
+  `https://${HOST}/services`,
+  `https://${HOST}/services/website-development`,
+  `https://${HOST}/blogs`,
+  `https://${HOST}/blogs/website-cost-india-3-year-package`,
+  `https://${HOST}/blogs/what-is-seo-aeo-geo-for-businesses`,
+  `https://${HOST}/blogs/why-website-speed-and-crm-matter-for-leads`,
   `https://${HOST}/founder`,
   `https://${HOST}/work`,
   `https://${HOST}/work/fertisure`,

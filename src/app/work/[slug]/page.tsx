@@ -8,6 +8,8 @@ import { MagneticButton, StudioButton } from '@/components/studio/StudioButton';
 import { WorkArtwork } from '@/components/work/WorkArtwork';
 import { ArrowRightIcon, ArrowUpRightIcon } from '@/components/icons';
 import { getWorkCaseBySlug, getWorkCases, loadWorkMdx } from '@/lib/content';
+import { BRAND } from '@/lib/brand';
+import { publicEnv } from '@/env';
 
 export function generateStaticParams() {
   return getWorkCases().map((item) => ({ slug: item.slug }));
@@ -41,6 +43,36 @@ export default async function WorkCaseDetailPage({
 
   if (!item || !MdxBody) notFound();
 
+  const baseUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
+  const workUrl = `${baseUrl}/work/${item.slug}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CreativeWork',
+        name: item.title,
+        description: item.summary,
+        url: workUrl,
+        datePublished: String(item.year),
+        creator: {
+          '@type': 'Organization',
+          '@id': `${baseUrl}/#organization`,
+          name: BRAND.name,
+          url: baseUrl,
+        },
+        keywords: item.stack.join(', '),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
+          { '@type': 'ListItem', position: 2, name: 'Work', item: `${baseUrl}/work` },
+          { '@type': 'ListItem', position: 3, name: item.title, item: workUrl },
+        ],
+      },
+    ],
+  };
+
   const words = item.title.split(' ');
   const splitPoint = Math.max(1, Math.ceil(words.length / 2));
   const line1 = words.slice(0, splitPoint).join(' ');
@@ -48,6 +80,10 @@ export default async function WorkCaseDetailPage({
 
   return (
     <article className="py-16 lg:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mx-auto max-w-5xl px-5 sm:px-6">
         <Link
           href="/work"

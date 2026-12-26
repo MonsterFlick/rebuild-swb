@@ -1,7 +1,7 @@
 export const BRAND = {
   name: 'SoWeBuild',
   wordmark: 'SoWeBuild.',
-  tagline: 'Engineered from zero to production.',
+  tagline: 'Premium Digital Agency. Websites, Software & Growth.',
   founder: 'Om Thakur',
   founderUrl: 'https://omthakur.in',
   website: 'https://sowebuild.in',

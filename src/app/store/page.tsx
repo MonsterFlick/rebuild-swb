@@ -11,6 +11,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/store',
   },
+  ...(STORE_PRODUCTS.length === 0
+    ? {
+        robots: {
+          index: false,
+          follow: true,
+        },
+      }
+    : {}),
 };
 
 export default function StorePage() {
