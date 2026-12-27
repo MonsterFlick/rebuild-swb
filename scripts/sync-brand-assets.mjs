@@ -22,6 +22,7 @@ const ASSET_MAP = [
   ['logos/sowebuild-favicon.ico', 'public/favicon.ico'],
   ['avatars/sowebuild-apple-icon.png', 'public/apple-touch-icon.png'],
   ['banners/sowebuild-og-image.png', 'public/brand/og-default.png'],
+  ['banners/og-website-development-1200x630.jpg', 'public/brand/og-website-development.jpg'],
 ];
 
 async function hasLocalAssets(dir) {

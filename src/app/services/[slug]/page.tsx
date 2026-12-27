@@ -27,6 +27,17 @@ export async function generateMetadata({
   const { slug } = await params;
   const pkg = getServiceBySlug(slug);
   if (!pkg) return { title: 'Service Not Found' };
+
+  const baseUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
+  const pageUrl = `${baseUrl}/services/${pkg.slug}`;
+  const ogImageUrl =
+    pkg.slug === 'website-development'
+      ? `${baseUrl}/brand/og-website-development.jpg`
+      : `${baseUrl}/brand/og-default.png`;
+  const ogImageType =
+    pkg.slug === 'website-development' ? 'image/jpeg' : 'image/png';
+  const title = `${pkg.name} | ${BRAND.name}`;
+
   return {
     title: `${pkg.shortTitle} Package (${pkg.priceDisplay} for 3 Years)`,
     description: pkg.aeoAnswer,
@@ -34,9 +45,35 @@ export async function generateMetadata({
       canonical: `/services/${pkg.slug}`,
     },
     openGraph: {
-      title: `${pkg.name} | ${BRAND.name}`,
+      type: 'website',
+      locale: 'en_IN',
+      siteName: BRAND.name,
+      title,
       description: pkg.aeoAnswer,
-      url: `/services/${pkg.slug}`,
+      url: pageUrl,
+      images: [
+        {
+          url: ogImageUrl,
+          secureUrl: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: ogImageType,
+          alt: `${pkg.name} — ${BRAND.name}`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: pkg.aeoAnswer,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${pkg.name} — ${BRAND.name}`,
+        },
+      ],
     },
   };
 }
