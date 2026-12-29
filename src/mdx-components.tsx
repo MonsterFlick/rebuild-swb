@@ -10,7 +10,6 @@ import {
 } from '@/components/mdx/MdxComponents';
 import {
   AccountingCostCompare,
-  AutomationRoiCalculator,
   BlogFaq,
   OpenSourceSavingsCalc,
   StudioBlogCta,
@@ -26,7 +25,6 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Step,
     ToolEmbed,
     ProductCard,
-    AutomationRoiCalculator,
     AccountingCostCompare,
     OpenSourceSavingsCalc,
     StudioBlogCta,
