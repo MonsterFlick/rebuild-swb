@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-const GTM_ID = 'GTM-5BBB49CV';
+const GTM_ID = 'GTM-PGLQBGSG';
 const CLARITY_ID = 'zq780uowbf';
 
 export function DeferredAnalytics() {
@@ -17,9 +17,13 @@ export function DeferredAnalytics() {
       if (timerId) window.clearTimeout(timerId);
       cleanup();
 
-      // Google Tag Manager (GTM-5BBB49CV)
+      // Google Tag Manager (GTM-PGLQBGSG)
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      const gtag = (...args: unknown[]) => {
+        (window.dataLayer as unknown as unknown[])?.push(args);
+      };
+      gtag('js', new Date());
       const gtmScript = document.createElement('script');
       gtmScript.async = true;
       gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
