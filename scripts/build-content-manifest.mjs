@@ -42,6 +42,7 @@ const blogFrontmatterSchema = z.object({
   tags: z.array(z.string()).min(1),
   draft: z.boolean().default(false),
   featured: z.boolean().default(false),
+  coverImage: z.string().optional(),
   relatedProductSlug: z.string().optional(),
   relatedToolSlug: z.string().optional(),
 });
@@ -197,6 +198,7 @@ export interface BlogPostMeta {
   tags: string[];
   draft: boolean;
   featured: boolean;
+  coverImage?: string;
   relatedProductSlug?: string;
   relatedToolSlug?: string;
   readingTime: string;

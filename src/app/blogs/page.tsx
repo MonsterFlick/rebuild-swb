@@ -42,23 +42,38 @@ export default function BlogsPage() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
           <Link key={post.slug} href={`/blogs/${post.slug}`} className="group block">
-            <BentoCard className="flex h-full flex-col justify-between p-6">
+            <BentoCard className="flex h-full flex-col justify-between overflow-hidden p-0">
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-hairline bg-lilac px-2.5 py-0.5 font-mono text-[10px] font-bold text-brand-deep uppercase">
-                    {post.type}
-                  </span>
-                  <span className="font-mono text-[10px] font-semibold text-muted">
-                    {post.readingTime}
-                  </span>
+                {post.coverImage && (
+                  <div className="aspect-[16/9] w-full overflow-hidden border-b border-hairline bg-paper">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={post.coverImage}
+                      alt={post.title}
+                      width={640}
+                      height={360}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
+                <div className="p-6 pb-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full border border-hairline bg-lilac px-2.5 py-0.5 font-mono text-[10px] font-bold text-brand-deep uppercase">
+                      {post.type}
+                    </span>
+                    <span className="font-mono text-[10px] font-semibold text-muted">
+                      {post.readingTime}
+                    </span>
+                  </div>
+                  <h2 className="mt-4 font-sans text-lg font-extrabold tracking-[-0.02em] text-ink group-hover:text-brand-deep">
+                    {post.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-charcoal">{post.description}</p>
                 </div>
-                <h2 className="mt-4 font-sans text-lg font-extrabold tracking-[-0.02em] text-ink group-hover:text-brand-deep">
-                  {post.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-charcoal">{post.description}</p>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-hairline pt-4 font-mono text-xs font-bold text-brand-deep">
+              <div className="mx-6 mt-6 mb-6 flex items-center justify-between border-t border-hairline pt-4 font-mono text-xs font-bold text-brand-deep">
                 <span>READ GUIDE</span>
                 <ArrowRightIcon size={16} />
               </div>

@@ -10,6 +10,11 @@ const URL_LIST = [
   `https://${HOST}/blogs/website-cost-india-3-year-package`,
   `https://${HOST}/blogs/what-is-seo-aeo-geo-for-businesses`,
   `https://${HOST}/blogs/why-website-speed-and-crm-matter-for-leads`,
+  `https://${HOST}/blogs/ai-automation-agency-mumbai`,
+  `https://${HOST}/blogs/ai-consulting-services-india-marketing-mumbai`,
+  `https://${HOST}/blogs/custom-accounting-software-india`,
+  `https://${HOST}/blogs/zen-browser-review-open-source`,
+  `https://${HOST}/blogs/best-open-source-software-for-businesses`,
   `https://${HOST}/founder`,
   `https://${HOST}/work`,
   `https://${HOST}/work/fertisure`,
@@ -17,7 +22,6 @@ const URL_LIST = [
   `https://${HOST}/tools`,
   `https://${HOST}/tools/qr-maker`,
   `https://${HOST}/tools/whatsapp-link-generator`,
-  `https://${HOST}/store`,
   `https://${HOST}/inquiry`,
 ];
 

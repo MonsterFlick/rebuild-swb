@@ -33,6 +33,7 @@ export async function generateMetadata({
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt || post.publishedAt,
       url: `/blogs/${post.slug}`,
+      ...(post.coverImage ? { images: [{ url: post.coverImage, alt: post.title }] } : {}),
     },
   };
 }
@@ -59,7 +60,7 @@ export default async function BlogDetailPage({
         '@type': 'BlogPosting',
         headline: post.title,
         description: post.description,
-        image: `${baseUrl}/brand/og-default.png`,
+        image: `${baseUrl}${post.coverImage || '/brand/og-default.png'}`,
         url: articleUrl,
         mainEntityOfPage: articleUrl,
         datePublished: post.publishedAt,
@@ -119,6 +120,18 @@ export default async function BlogDetailPage({
         </div>
 
         <article className="prose prose-slate max-w-none rounded-[24px] border border-hairline bg-pure p-6 shadow-[var(--shadow-subtle)] prose-headings:font-sans prose-headings:font-extrabold prose-headings:tracking-[-0.02em] prose-headings:text-ink prose-p:text-charcoal prose-a:text-brand-deep prose-strong:text-ink sm:p-10">
+          {post.coverImage && (
+            <div className="not-prose mb-8 overflow-hidden rounded-[18px] border border-hairline bg-paper">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={post.coverImage}
+                alt={post.title}
+                width={1200}
+                height={675}
+                className="h-auto w-full object-cover"
+              />
+            </div>
+          )}
           <MdxContent />
         </article>
 

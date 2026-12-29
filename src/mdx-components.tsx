@@ -8,6 +8,13 @@ import {
   Steps,
   ToolEmbed,
 } from '@/components/mdx/MdxComponents';
+import {
+  AccountingCostCompare,
+  AutomationRoiCalculator,
+  BlogFaq,
+  OpenSourceSavingsCalc,
+  StudioBlogCta,
+} from '@/components/mdx/BlogInteractives';
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
@@ -19,6 +26,11 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Step,
     ToolEmbed,
     ProductCard,
+    AutomationRoiCalculator,
+    AccountingCostCompare,
+    OpenSourceSavingsCalc,
+    StudioBlogCta,
+    BlogFaq,
     figure: ({ children, ...props }) => {
       if ('data-rehype-pretty-code-figure' in props) {
         return <CodeBlock>{children}</CodeBlock>;
