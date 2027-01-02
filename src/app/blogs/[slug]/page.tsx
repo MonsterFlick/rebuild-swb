@@ -50,6 +50,17 @@ export default async function BlogDetailPage({
   const MdxContent = await loadBlogMdx(post.slug);
   if (!MdxContent) notFound();
 
+  const allBlogs = getPublishedBlogs(false);
+  const relatedBlogs = allBlogs
+    .filter((b) => b.slug !== post.slug)
+    .map((b) => ({
+      post: b,
+      overlap: b.tags.filter((tag) => post.tags.includes(tag)).length,
+    }))
+    .sort((a, b) => b.overlap - a.overlap || Number(b.post.featured) - Number(a.post.featured))
+    .slice(0, 3)
+    .map((entry) => entry.post);
+
   const baseUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
   const articleUrl = `${baseUrl}/blogs/${post.slug}`;
 
@@ -160,6 +171,50 @@ export default async function BlogDetailPage({
             </a>
           </div>
         </div>
+
+        {relatedBlogs.length > 0 && (
+          <section className="mt-12 border-t border-hairline pt-10">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <span className="font-mono text-[10px] font-bold tracking-[0.12em] text-brand-deep uppercase">
+                  KEEP READING
+                </span>
+                <h2 className="mt-1 font-sans text-xl font-extrabold tracking-[-0.02em] text-ink">
+                  Related Guides
+                </h2>
+              </div>
+              <Link
+                href="/work/fertisure"
+                className="font-mono text-xs font-bold text-brand-deep hover:underline"
+              >
+                See Case Study: FertiSure -&gt;
+              </Link>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              {relatedBlogs.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/blogs/${item.slug}`}
+                  className="group flex flex-col justify-between rounded-[18px] border border-hairline bg-pure p-5 shadow-[var(--shadow-subtle)] transition-colors hover:border-brand/50"
+                >
+                  <div>
+                    <span className="font-mono text-[10px] font-bold text-muted uppercase">
+                      {item.readingTime}
+                    </span>
+                    <h3 className="mt-2 font-sans text-sm font-extrabold leading-snug text-ink group-hover:text-brand-deep">
+                      {item.title}
+                    </h3>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1 font-mono text-[11px] font-bold text-brand-deep">
+                    Read
+                    <ArrowRightIcon size={14} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </SectionPageShell>
   );
